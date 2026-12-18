@@ -28,6 +28,7 @@ drowsiness_detection/
 │   └── models/v4/     committed final model (pt, onnx, int8-ready, espdl, info, json, eval)
 ├── docs/              results, architecture, protocol, ethics, quantisation, safety baseline
 ├── hardware/          KiCad schematic/PCB
+├── LICENSE            MIT licence (code)
 ├── README.md
 ├── esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf
 └── OV5640.PDF
@@ -134,3 +135,8 @@ cd server; python -m drowsy.selftest
 | [`docs/safety_conformance.md`](docs/safety_conformance.md) | EU DDAW + Euro NCAP 2026 gap analysis |
 | [`docs/ethics.md`](docs/ethics.md) | Consent, retention, network posture |
 | [`firmware/README.md`](firmware/README.md), [`desktop/README.md`](desktop/README.md), [`server/README.md`](server/README.md) | Component details |
+
+## License
+
+Code is released under the [MIT License](LICENSE). Third-party datasets and
+models remain under their own licences (see [`docs/datasets.md`](docs/datasets.md)).
