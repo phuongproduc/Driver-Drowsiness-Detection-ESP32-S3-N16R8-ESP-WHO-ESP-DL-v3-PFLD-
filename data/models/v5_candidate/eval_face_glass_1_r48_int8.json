@@ -1,0 +1,62 @@
+{
+  "manifest": "data/manifests/face_glass_1.csv",
+  "onnx": "data/models/v5_candidate/ocec_folded.onnx",
+  "size": 48,
+  "fixed_threshold": 0.5,
+  "label_source": "MediaPipe EAR pseudo-label, not human ground truth",
+  "artifact_note": "int8 sanity check re-quantized from the packaged folded ONNX with the same training calibration manifests; this is not the packaged ocec.espdl.",
+  "split": {
+    "mode": "chronological",
+    "fraction": 0.5,
+    "calibration": {
+      "n": 846,
+      "closed": 227,
+      "open": 619,
+      "t_start": 0.1,
+      "t_end": 42.89
+    },
+    "evaluation": {
+      "n": 847,
+      "closed": 331,
+      "open": 516,
+      "t_start": 42.89,
+      "t_end": 86.985
+    }
+  },
+  "calibration": {
+    "valid": false,
+    "threshold": 0.5926666259765625,
+    "auc": 1.0,
+    "closed_recall": 1.0,
+    "fpr": 0.0,
+    "fixed_balanced": 0.9991922455573505,
+    "gain": 0.0008077544426494665,
+    "reason": "gain_below_gate"
+  },
+  "metrics": {
+    "calibration": {
+      "fixed": {
+        "n": 846,
+        "closed": 227,
+        "balanced_acc": 0.9991922455573505,
+        "closed_recall": 1.0,
+        "open_recall": 0.9983844911147012,
+        "fpr": 0.0016155088852988692,
+        "auc": 1.0
+      },
+      "calibrated": null
+    },
+    "evaluation": {
+      "fixed": {
+        "n": 847,
+        "closed": 331,
+        "balanced_acc": 0.9706726152837303,
+        "closed_recall": 0.9607250755287009,
+        "open_recall": 0.9806201550387597,
+        "fpr": 0.01937984496124031,
+        "auc": 0.9932990233963325
+      },
+      "calibrated": null
+    }
+  }
+}

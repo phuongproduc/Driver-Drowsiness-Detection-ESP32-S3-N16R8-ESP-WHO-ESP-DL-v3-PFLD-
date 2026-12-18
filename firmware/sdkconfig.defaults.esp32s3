@@ -1,0 +1,15 @@
+# ===== ESP32-S3 specific settings =====
+
+# ---- CPU 240 MHz ----
+CONFIG_ESP32S3_DEFAULT_CPU_FREQ_240=y
+
+# ---- Octal PSRAM 8 MB (N16R8 requires OCT mode @ 80 MHz) ----
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_SPEED_80M=y
+
+# ---- Data cache 64 KB / 8-way / 64 B lines: inference reads weights from
+#      PSRAM continuously, this is the single biggest lever on model speed.
+CONFIG_ESP32S3_DATA_CACHE_64KB=y
+CONFIG_ESP32S3_DATA_CACHE_8WAYS=y
+CONFIG_ESP32S3_DATA_CACHE_LINE_64B=y

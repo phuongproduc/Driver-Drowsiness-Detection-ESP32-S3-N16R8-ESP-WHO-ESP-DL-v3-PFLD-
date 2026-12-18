@@ -1,0 +1,33 @@
+# ===== Driver drowsiness detection - shared settings =====
+# Board: ESP32-S3-N16R8 (16 MB QIO flash, 8 MB octal PSRAM) + OV5640 on DVP.
+
+# ---- Flash: N16 = 16 MB, QIO @ 80 MHz ----
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_ESPTOOLPY_FLASHFREQ_80M=y
+CONFIG_ESPTOOLPY_FLASHMODE_QIO=y
+
+# ---- Partition table (models live in app RODATA) ----
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+
+# ---- Console over UART0 -> CH343 bridge (COM9 on this laptop). The native
+#      USB-Serial/JTAG port is not connected, so logs must share the flashing
+#      port; otherwise the ROM banner prints and then the app goes silent. ----
+CONFIG_ESP_CONSOLE_UART_CUSTOM=y
+CONFIG_ESP_CONSOLE_UART_NUM=0
+
+# ---- No flasher stub: faster and more reliable with the camera attached ----
+CONFIG_ESPTOOLPY_NO_STUB=y
+
+# ---- Model data in RODATA -> PSRAM. Proven on this board: reading the model
+#      through the flash cache is ~4x slower than PSRAM for weight streaming.
+CONFIG_SPIRAM_RODATA=y
+
+# ---- app_main does the streaming/decoding setup by hand; give it room. ----
+# The 48x48 classifier is stack-local. Device high-water with 12 KiB was
+# 1,036 B free, so keep a wider margin for the larger input path.
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=16384
+
+# ---- Camera: esp32-camera already defaults OV5640_SUPPORT=y, stated here so
+#      the intent is explicit rather than inherited. ----
+CONFIG_OV5640_SUPPORT=y

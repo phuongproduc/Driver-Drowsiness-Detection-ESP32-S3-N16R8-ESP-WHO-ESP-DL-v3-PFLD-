@@ -1,0 +1,205 @@
+{
+  "generated": "2026-12-06",
+  "v4": {
+    "input_size": 32,
+    "threshold": 0.5,
+    "sets": {
+      "mrl_test": {"n": 5460, "closed": 2776, "balanced_acc": 0.9538, "closed_recall": 0.9784, "fpr": 0.0708, "auc": 0.9919},
+      "mrl_test_glasses": {"n": 1783, "closed": 987, "balanced_acc": 0.9359, "closed_recall": null, "fpr": null, "auc": null},
+      "rtbene_test": {"n": 64082, "closed": 3388, "balanced_acc": 0.8593, "closed_recall": 0.7875, "fpr": 0.0690, "auc": 0.9335},
+      "rpi5_test": {"n": 33430, "closed": 4388, "balanced_acc": 0.8739, "closed_recall": 0.7958, "fpr": 0.0479, "auc": 0.9506},
+      "cew_test": {"n": 4846, "closed": 2384, "balanced_acc": 0.8604, "closed_recall": 0.7513, "fpr": 0.0305, "auc": 0.9628},
+      "eyeblink8_test": {"n": 28378, "closed": 721, "balanced_acc": 0.8645, "closed_recall": 0.7420, "fpr": 0.0130, "auc": 0.9798}
+    },
+    "target_face_glass_1": {
+      "split": "chronological 0.5",
+      "evaluation_n": 847,
+      "evaluation_closed": 331,
+      "balanced_acc": 0.9477,
+      "closed_recall": 0.8973,
+      "open_recall": 0.9981,
+      "fpr": 0.0019,
+      "auc": 0.9923,
+      "calibration_gate": "gain_below_gate",
+      "fitted_threshold": 0.1765
+    },
+    "target_face_glass_2": {
+      "split": "chronological 0.5",
+      "evaluation_n": 821,
+      "evaluation_closed": 58,
+      "balanced_acc": 0.9741,
+      "closed_recall": 0.9483,
+      "open_recall": 1.0,
+      "fpr": 0.0,
+      "auc": 0.9992,
+      "calibration_gate": "gain_below_gate",
+      "fitted_threshold": 0.2413
+    }
+  },
+  "v5_candidate_r48": {
+    "input_size": 48,
+    "threshold": 0.5,
+    "sets": {
+      "mrl_test": {"n": 5460, "closed": 2776, "balanced_acc": 0.9731, "closed_recall": 0.9636, "fpr": 0.0175, "auc": 0.9963},
+      "mrl_test_glasses": {"n": 1783, "closed": 987, "balanced_acc": 0.9616, "closed_recall": 0.9483, "fpr": 0.0251, "auc": 0.9915},
+      "rtbene_test": {"n": 64082, "closed": 3388, "balanced_acc": 0.8187, "closed_recall": 0.6538, "fpr": 0.0164, "auc": 0.9564},
+      "rpi5_test": {"n": 33430, "closed": 4388, "balanced_acc": 0.8498, "closed_recall": 0.7147, "fpr": 0.0151, "auc": 0.9575},
+      "cew_test": {"n": 4846, "closed": 2384, "balanced_acc": 0.8359, "closed_recall": 0.6917, "fpr": 0.0199, "auc": 0.9681},
+      "eyeblink8_test": {"n": 28378, "closed": 721, "balanced_acc": 0.7735, "closed_recall": 0.5534, "fpr": 0.0063, "auc": 0.9853}
+    },
+    "sets_at_0.20": {
+      "mrl_test": {"balanced_acc": 0.9657, "closed_recall": 0.9820, "fpr": 0.0507},
+      "rtbene_test": {"balanced_acc": 0.8729, "closed_recall": 0.7907, "fpr": 0.0450},
+      "rpi5_test": {"balanced_acc": 0.8953, "closed_recall": 0.8320, "fpr": 0.0415},
+      "cew_test": {"balanced_acc": 0.8892, "closed_recall": 0.8268, "fpr": 0.0483},
+      "eyeblink8_test": {"balanced_acc": 0.8807, "closed_recall": 0.7781, "fpr": 0.0167}
+    },
+    "target_face_glass_1": {
+      "split": "chronological 0.5",
+      "evaluation_n": 847,
+      "evaluation_closed": 331,
+      "balanced_acc": 0.9716,
+      "closed_recall": 0.9607,
+      "open_recall": 0.9826,
+      "fpr": 0.0174,
+      "auc": 0.9941,
+      "calibration_gate": "gain_below_gate",
+      "fitted_threshold": 0.6151,
+      "at_fitted_threshold_balanced_acc": 0.9701,
+      "at_0.20_balanced_acc": 0.9578,
+      "at_0.20_fpr": 0.0543
+    },
+    "target_face_glass_2": {
+      "split": "chronological 0.5",
+      "evaluation_n": 821,
+      "evaluation_closed": 58,
+      "balanced_acc": 0.9921,
+      "closed_recall": 1.0,
+      "open_recall": 0.9843,
+      "fpr": 0.0157,
+      "auc": 0.9996,
+      "calibration_gate": "gain_below_gate",
+      "fitted_threshold": 0.8816
+    },
+    "target_int8_sanity": {
+      "artifact_note": "re-quantized from the packaged folded ONNX, not the packaged espdl",
+      "evaluation_n": 847,
+      "balanced_acc": 0.9707,
+      "closed_recall": 0.9607,
+      "open_recall": 0.9806,
+      "fpr": 0.0194,
+      "auc": 0.9933,
+      "delta_balanced_vs_fp32": -0.0009,
+      "calibration_gate": "gain_below_gate",
+      "fitted_threshold": 0.5927
+    }
+  },
+  "fl3d_target_2026_12_06": {
+    "dataset": "Frame Level Driver Drowsiness Detection (FL3D), derived from NITYMED",
+    "license": "CC BY-SA 4.0; NITYMED CC BY 4.0",
+    "role": "evaluation only; no training, fine-tuning, threshold fitting, or calibration",
+    "label_rule": "microsleep=closed (1), alert=open (0), yawning dropped (-1)",
+    "threshold": 0.5,
+    "official_test": {
+      "frames": 2502,
+      "video_ids": 5,
+      "closed_capable_video_ids": 2,
+      "open_only_video_ids": 3,
+      "eye_patches": 4288,
+      "closed_patches": 832,
+      "subject_note": "FL3D card says 3 new + 2 repeat drivers; video-disjoint, not verified subject-disjoint",
+      "v4": {
+        "pooled_balanced_acc": 0.9298,
+        "pooled_closed_recall": 0.8966,
+        "pooled_fpr": 0.0370,
+        "pooled_auc": 0.9838,
+        "macro_closed_capable_balanced_acc": 0.9277,
+        "macro_closed_capable_closed_recall": 0.8995,
+        "macro_closed_capable_fpr": 0.0442,
+        "macro_closed_capable_auc": 0.9825,
+        "macro_fpr_all_video_ids": 0.0289
+      },
+      "v5_candidate_r48": {
+        "pooled_balanced_acc": 0.8275,
+        "pooled_closed_recall": 0.9519,
+        "pooled_fpr": 0.2969,
+        "pooled_auc": 0.9549,
+        "macro_closed_capable_balanced_acc": 0.8320,
+        "macro_closed_capable_closed_recall": 0.9531,
+        "macro_closed_capable_fpr": 0.2890,
+        "macro_closed_capable_auc": 0.9576,
+        "macro_fpr_all_video_ids": 0.1434
+      }
+    },
+    "train_support": {
+      "frames": 48327,
+      "video_ids": 39,
+      "closed_capable_video_ids": 17,
+      "open_only_video_ids": 22,
+      "eye_patches": 87114,
+      "closed_patches": 16148,
+      "subject_note": "train split is external to v4/v5 but not subject-disjoint; repeated drivers are possible",
+      "v4": {
+        "pooled_balanced_acc": 0.8926,
+        "pooled_closed_recall": 0.8951,
+        "pooled_fpr": 0.1099,
+        "pooled_auc": 0.9518,
+        "macro_closed_capable_balanced_acc": 0.8974,
+        "macro_closed_capable_closed_recall": 0.9078,
+        "macro_closed_capable_fpr": 0.1129,
+        "macro_closed_capable_auc": 0.9468,
+        "macro_fpr_all_video_ids": 0.0787
+      },
+      "v5_candidate_r48": {
+        "pooled_balanced_acc": 0.8567,
+        "pooled_closed_recall": 0.9449,
+        "pooled_fpr": 0.2315,
+        "pooled_auc": 0.9379,
+        "macro_closed_capable_balanced_acc": 0.8563,
+        "macro_closed_capable_closed_recall": 0.9497,
+        "macro_closed_capable_fpr": 0.2372,
+        "macro_closed_capable_auc": 0.9432,
+        "macro_fpr_all_video_ids": 0.1792
+      }
+    },
+    "v4_wins_closed_capable_video_ids": "15/17",
+    "decision": "v4 wins; v5 held; v4 remains safer default; applied threshold stays 0.50",
+    "caveats": [
+      "driver-state labels, not per-eye human annotations",
+      "only 2/5 official-test video IDs have microsleep; the card does not map IDs to new/repeat drivers",
+      "video IDs are not verified participant IDs",
+      "v5 comparison uses folded fp32; v4 uses int8-ready ONNX; v5 int8 self-clip sanity changed only 0.09 pp"
+    ]
+  },
+  "device_smoke_test": {
+    "board": "ESP32-S3 (QFN56) rev v0.2, 8 MB PSRAM, MAC e0:72:a1:da:0c:4c",
+    "port": "COM9",
+    "date": "2026-12-05",
+    "binary_sha256": "a824e1180157bf541a9c212071bdabafcc772dbaa5db4bca4a5027bbde7eb843",
+    "binary_bytes": 3885696,
+    "model_input": "ocec: input 48x48x1 dtype=3 exp=1",
+    "open_eye_probability_range": [0.0, 0.08],
+    "closed_eye_probability_range": [0.953, 0.999],
+    "microsleep_run_ms": 2181,
+    "alarm": "CONTINUOUS after MICROSLEEP; SILENT at 24.6 s, then DROWSY/SLOW_BEEP until 37.7 s",
+    "main_task_stack_bytes": 16384,
+    "stack_high_water_free_bytes": 5132,
+    "runtime_heap_internal_free_bytes": 110151,
+    "runtime_heap_internal_min_bytes": 94971,
+    "psram_free_bytes": 6017156,
+    "fps_at_face": [3.03, 3.62],
+    "eye_pair_ms": [52.4, 135.2],
+    "scope": "single subject, one board; not production validation",
+    "logs": {
+      "boot": "backup/monitor-v5-stack16k-test.log",
+      "controlled_eye": "backup/monitor-v5-final-eye-test.log",
+      "flash": "backup/flash-v5-stack16k-com9.log"
+    }
+  },
+  "sources": {
+    "v4": "data/models/v4/eval_*.txt and data/models/v5_candidate/eval_face_glass_1_v4.json",
+    "v5_candidate": "data/models/v5_candidate/eval_*.txt and data/models/v5_candidate/eval_face_glass_1_r48.json",
+    "fl3d": "data/audit/fl3d/README.md; data/models/v5_candidate/eval_fl3d_test_*.json; data/audit/fl3d/fl3d_train_*.json",
+    "target_labels": "MediaPipe EAR pseudo-label, not human ground truth"
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "model_version": "v5-candidate-r48-2026-12-05",
+  "status": "firmware-integrated-device-tested-candidate-held",
+  "deployed": false,
+  "input": {
+    "channels": 1,
+    "height": 48,
+    "width": 48,
+    "dtype": "uint8",
+    "range": [0, 255],
+    "layout": "NCHW"
+  },
+  "preprocess": {
+    "normalization": "folded into a 1x1 convolution at the graph head",
+    "mean": 0.34483797950657263,
+    "std": 0.12106641200732744,
+    "crop_side": "0.604 * IOD, unchanged from v4"
+  },
+  "output": {
+    "name": "logit",
+    "decision": "sigmoid(logit) >= threshold"
+  },
+  "decision": {
+    "threshold": 0.5,
+    "policy": "v4 alarm policy unchanged",
+    "global_threshold_change": false,
+    "per_driver_calibration": "gated, no target move applied",
+    "target_domain_default": "v4",
+    "promotion": "held; FL3D target-domain result favours v4 at 0.50"
+  },
+  "firmware": {
+    "integrated": true,
+    "current_eye_patch": 48,
+    "candidate_eye_patch": 48,
+    "input_shape_guard": "firmware/main/eye_state.cpp rejects a model whose input is not 48x48",
+    "model_path_in_firmware": "firmware/models/ocec.espdl",
+    "firmware_model_still_v4": false,
+    "firmware_model_sha256": "b3435d5c725467d18ce02ce94e65f39a4af0721a4f1f4fb7e30d2afa13b99deb",
+    "built_bin_sha256": "a824e1180157bf541a9c212071bdabafcc772dbaa5db4bca4a5027bbde7eb843",
+    "built_bin_bytes": 3885696,
+    "built_bin_path": "backup/firmware-v5-20261205-2132/drowsiness.bin",
+    "main_task_stack_bytes": 16384,
+    "stack_high_water_free_bytes": 5132,
+    "device_smoke_test": {
+      "performed": true,
+      "port": "COM9",
+      "chip": "ESP32-S3 (QFN56) rev v0.2, 8 MB PSRAM",
+      "boot_log": "backup/monitor-v5-stack16k-test.log",
+      "flash_log": "backup/flash-v5-stack16k-com9.log",
+      "controlled_eye_log": "backup/monitor-v5-final-eye-test.log",
+      "model_input": "ocec: input 48x48x1 dtype=3 exp=1",
+      "open_eye_probability_range": [0.0, 0.08],
+      "closed_eye_probability_range": [0.953, 0.999],
+      "microsleep_run_ms": 2181,
+      "alarm": "CONTINUOUS after MICROSLEEP; SILENT at 24.6 s, then DROWSY/SLOW_BEEP until 37.7 s",
+      "runtime_heap_internal_free_bytes": 110151,
+      "runtime_heap_internal_min_bytes": 94971,
+      "psram_free_bytes": 6017156,
+      "fps": [3.03, 3.62],
+      "eye_pair_ms": [52.4, 135.2],
+      "scope": "single subject, one board, smoke test; not production validation"
+    },
+    "validated_on_device": true,
+    "production_ready": false,
+    "remaining_gates": [
+      "human-labelled per-eye multi-driver target session at 0.50",
+      "FL3D target-domain regression at 0.50 is not accepted; v5 is held",
+      "commercial-use, consent, and /api/ack security"
+    ]
+  }
+}

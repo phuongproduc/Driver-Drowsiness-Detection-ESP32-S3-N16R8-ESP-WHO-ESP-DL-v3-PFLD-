@@ -1,0 +1,61 @@
+{
+  "id": "v5-glasses-yaw",
+  "title": "V5 · Kính + quay đầu 45° (30 giây)",
+  "description": "Góc camera hiện tại, firmware v5, ngưỡng 0.50. Đeo kính (có gọng/ánh phản chiếu càng tốt), giữ mặt trong khung; quay trái 7 giây, giữa 5 giây, phải 7 giây, giữa 6 giây. Mục tiêu: kiểm tra điểm yếu kính + góc nghiêng; không báo động giả. Nếu fail, lưu frame và ghi lại.",
+  "precheck": {
+    "obs": [
+      "OBSERVABLE"
+    ],
+    "max_perclos": 0.2,
+    "min_coverage": 0.3,
+    "fresh_ms": 3000
+  },
+  "steps": [
+    {
+      "at_ms": 0,
+      "duration_ms": 5000,
+      "cue": "bat_dau",
+      "text": "Đeo kính, nhìn thẳng, giữ yên 5 giây.",
+      "mark": "center_0"
+    },
+    {
+      "at_ms": 5000,
+      "duration_ms": 7000,
+      "cue": "",
+      "text": "Quay đầu chậm sang trái 45°, giữ 7 giây.",
+      "mark": "glasses_yaw_left"
+    },
+    {
+      "at_ms": 12000,
+      "duration_ms": 5000,
+      "cue": "giu_yen",
+      "text": "Về giữa, nhìn thẳng 5 giây.",
+      "mark": "center_1"
+    },
+    {
+      "at_ms": 17000,
+      "duration_ms": 7000,
+      "cue": "",
+      "text": "Quay đầu chậm sang phải 45°, giữ 7 giây.",
+      "mark": "glasses_yaw_right"
+    },
+    {
+      "at_ms": 24000,
+      "duration_ms": 6000,
+      "cue": "giu_yen",
+      "text": "Về giữa, giữ mắt mở đến hết.",
+      "mark": "center_2"
+    }
+  ],
+  "expect": {
+    "obs": [
+      "OBSERVABLE"
+    ],
+    "states": [
+      "AWAKE",
+      "UNRELIABLE"
+    ],
+    "alarm": false,
+    "max_perclos": 0.3
+  }
+}

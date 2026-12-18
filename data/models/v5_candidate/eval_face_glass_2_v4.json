@@ -1,0 +1,61 @@
+{
+  "manifest": "data\\manifests\\face_glass_2.csv",
+  "onnx": "data/models/v4/ocec_int8ready.onnx",
+  "size": 32,
+  "fixed_threshold": 0.5,
+  "label_source": "MediaPipe EAR pseudo-label, not human ground truth",
+  "split": {
+    "mode": "chronological",
+    "fraction": 0.5,
+    "calibration": {
+      "n": 820,
+      "closed": 167,
+      "open": 653,
+      "t_start": 0.0,
+      "t_end": 41.802
+    },
+    "evaluation": {
+      "n": 821,
+      "closed": 58,
+      "open": 763,
+      "t_start": 41.903,
+      "t_end": 84.107
+    }
+  },
+  "calibration": {
+    "valid": false,
+    "threshold": 0.24131107330322266,
+    "reason": "gain_below_gate",
+    "auc": 0.9999816599572677,
+    "closed_recall": 1.0,
+    "fpr": 0.0015313935681470138,
+    "fixed_balanced": 0.9640718562874251,
+    "gain": 0.035162446928501456
+  },
+  "metrics": {
+    "calibration": {
+      "fixed": {
+        "n": 820,
+        "closed": 167,
+        "balanced_acc": 0.9640718562874251,
+        "closed_recall": 0.9281437125748503,
+        "open_recall": 1.0,
+        "fpr": 0.0,
+        "auc": 0.9999816599572677
+      },
+      "calibrated": null
+    },
+    "evaluation": {
+      "fixed": {
+        "n": 821,
+        "closed": 58,
+        "balanced_acc": 0.9741379310344828,
+        "closed_recall": 0.9482758620689655,
+        "open_recall": 1.0,
+        "fpr": 0.0,
+        "auc": 0.9992091110408099
+      },
+      "calibrated": null
+    }
+  }
+}

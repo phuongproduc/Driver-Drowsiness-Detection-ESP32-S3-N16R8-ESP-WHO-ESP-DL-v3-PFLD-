@@ -1,0 +1,11 @@
+# Name,   Type, SubType, Offset,   Size,     Flags
+# N16R8 = 16 MB flash. The four models (1.05 MB) are embedded in the app image,
+# and WiFi + MQTT + HTTP pushed the image past 3.7 MB, so the original 3.75 MB
+# OTA slots left only 4 % headroom. 5 MB each restores ~1.1 MB of margin and
+# still leaves 6 MB for the storage partition.
+nvs,      data, nvs,     0x9000,   0x6000,
+phy_init, data, phy,     0xf000,   0x1000,
+otadata,  data, ota,     0x10000,  0x2000,
+ota_0,    app,  ota_0,   0x20000,  0x500000,
+ota_1,    app,  ota_1,   0x520000, 0x500000,
+storage,  data, spiffs,  0xA20000, 0x5D0000,

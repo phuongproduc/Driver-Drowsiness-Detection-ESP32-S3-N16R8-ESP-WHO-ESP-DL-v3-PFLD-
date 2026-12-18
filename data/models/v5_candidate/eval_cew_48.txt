@@ -1,0 +1,10 @@
+﻿model: data/models/exp_glasses/r48/ocec_folded.onnx
+manifest: data\manifests\cew.csv split='test' subject='' rows=4846
+all                          n= 4846 closed= 2384 bal=0.8359 recall=0.6917 fpr=0.0199 auc=0.9681
+
+[glasses]
+unknown                      n= 4846 closed= 2384 bal=0.8359 recall=0.6917 fpr=0.0199 auc=0.9681
+
+[reflections]
+unknown                      n= 4846 closed= 2384 bal=0.8359 recall=0.6917 fpr=0.0199 auc=0.9681
+

@@ -1,0 +1,199 @@
+{
+  "model_version": "v5-candidate-r48-2026-12-05",
+  "status": "firmware-integrated-device-tested-candidate-held",
+  "deployed": false,
+  "firmware_model": "v5_candidate_r48",
+  "firmware_model_sha256": "b3435d5c725467d18ce02ce94e65f39a4af0721a4f1f4fb7e30d2afa13b99deb",
+  "firmware_built_bin_sha256": "a824e1180157bf541a9c212071bdabafcc772dbaa5db4bca4a5027bbde7eb843",
+  "firmware_validated_on_device": true,
+  "firmware_device_validation": {
+    "scope": "single subject, one ESP32-S3 on COM9; smoke test, not production validation",
+    "model_input": "ocec: input 48x48x1 dtype=3 exp=1",
+    "open_eye_probability_range": [0.0, 0.08],
+    "closed_eye_probability_range": [0.953, 0.999],
+    "microsleep_run_ms": 2181,
+    "main_task_stack_bytes": 16384,
+    "stack_high_water_free_bytes": 5132,
+    "runtime_heap_internal_min_bytes": 94971,
+    "psram_free_bytes": 6017156,
+    "fps_at_face": [3.03, 3.62],
+    "eye_pair_ms": [52.4, 135.2],
+    "boot_log": "backup/monitor-v5-stack16k-test.log",
+    "controlled_eye_log": "backup/monitor-v5-final-eye-test.log"
+  },
+  "source_experiment": "data/models/exp_glasses/r48",
+  "architecture": {
+    "family": "TinyOCEC",
+    "width": 1.0,
+    "input_size": 48,
+    "parameters": 74324,
+    "fp32_checkpoint_bytes": 303885,
+    "fp32_onnx_bytes": 299072,
+    "int8_espdl_bytes": 86976
+  },
+  "training": {
+    "manifests": ["data/manifests/mrl48.csv", "data/manifests/self_bright.csv"],
+    "repeat": {"mrl48": 1, "self_bright": 3},
+    "epochs": 5,
+    "seed": 0,
+    "best_epoch": 4,
+    "best_val_balanced": 0.9648,
+    "test_only_sets": ["RPi5", "CEW", "Eyeblink8"],
+    "evaluation_only_sets": ["FL3D"],
+    "target_clip_used_for_training": false,
+    "fl3d_used_for_training": false
+  },
+  "decision": {
+    "threshold": 0.5,
+    "target_calibration": "refused, gain_below_gate",
+    "target_domain_evaluation": "FL3D, 2026-12-06",
+    "target_domain_default": "v4",
+    "promotion": "held; do not promote v5",
+    "per_driver_threshold_copied": false,
+    "global_threshold_changed": false
+  },
+  "evaluation": {
+    "mrl_test_balanced_at_0.50": 0.9731,
+    "mrl_test_glasses_balanced_at_0.50": 0.9616,
+    "mrl_test_auc": 0.9963,
+    "rtbene_test_balanced_at_0.50": 0.8187,
+    "rtbene_test_auc": 0.9564,
+    "rpi5_balanced_at_0.50": 0.8498,
+    "rpi5_auc": 0.9575,
+    "cew_balanced_at_0.50": 0.8359,
+    "cew_auc": 0.9681,
+    "eyeblink8_balanced_at_0.50": 0.7735,
+    "eyeblink8_auc": 0.9853,
+    "fl3d_official_test_balanced_at_0.50": 0.8275,
+    "fl3d_official_test_fpr": 0.2969,
+    "fl3d_official_test_auc": 0.9549,
+    "fl3d_train_support_balanced_at_0.50": 0.8567,
+    "fl3d_train_support_fpr": 0.2315,
+    "fl3d_train_support_auc": 0.9379
+  },
+  "target_calibration": {
+    "clip": "face_glass_1",
+    "split": "chronological 0.5, calibration 0.1-42.89 s, evaluation 42.89-86.985 s",
+    "label_source": "MediaPipe EAR pseudo-label, not human ground truth",
+    "evaluation_n": 847,
+    "evaluation_closed": 331,
+    "balanced_at_0.50": 0.9716,
+    "closed_recall_at_0.50": 0.9607,
+    "fpr_at_0.50": 0.0174,
+    "auc": 0.9941,
+    "fitted_threshold": 0.6151,
+    "gate_reason": "gain_below_gate",
+    "applied_threshold": 0.5
+  },
+  "target_calibration_face_glass_2": {
+    "clip": "face_glass_2",
+    "subject": "self (same subject as face_glass_1; not independent)",
+    "split": "chronological 0.5, calibration 0.0-41.802 s, evaluation 41.903-84.107 s",
+    "label_source": "MediaPipe EAR pseudo-label, not human ground truth",
+    "evaluation_n": 821,
+    "evaluation_closed": 58,
+    "balanced_at_0.50": 0.9921,
+    "closed_recall_at_0.50": 1.0,
+    "fpr_at_0.50": 0.0157,
+    "auc": 0.9996,
+    "fitted_threshold": 0.8816,
+    "gate_reason": "gain_below_gate",
+    "applied_threshold": 0.5
+  },
+  "target_domain_fl3d": {
+    "evaluated": "2026-12-06",
+    "dataset": "Frame Level Driver Drowsiness Detection (FL3D), derived from NITYMED",
+    "license": "CC BY-SA 4.0; NITYMED CC BY 4.0",
+    "role": "evaluation only; no training, fine-tuning, threshold fitting, or calibration",
+    "label_rule": "microsleep=closed, alert=open, yawning dropped",
+    "threshold": 0.5,
+    "official_test": {
+      "eye_patches": 4288,
+      "closed_patches": 832,
+      "video_ids": 5,
+      "closed_capable_video_ids": 2,
+      "open_only_video_ids": 3,
+      "v4": {
+        "balanced_at_0.50": 0.9298,
+        "closed_recall": 0.8966,
+        "fpr": 0.0370,
+        "auc": 0.9838,
+        "macro_balanced_closed_capable": 0.9277,
+        "macro_fpr_all_video_ids": 0.0289
+      },
+      "v5": {
+        "balanced_at_0.50": 0.8275,
+        "closed_recall": 0.9519,
+        "fpr": 0.2969,
+        "auc": 0.9549,
+        "macro_balanced_closed_capable": 0.8320,
+        "macro_fpr_all_video_ids": 0.1434
+      }
+    },
+    "train_support": {
+      "eye_patches": 87114,
+      "closed_patches": 16148,
+      "video_ids": 39,
+      "closed_capable_video_ids": 17,
+      "open_only_video_ids": 22,
+      "v4": {
+        "balanced_at_0.50": 0.8926,
+        "closed_recall": 0.8951,
+        "fpr": 0.1099,
+        "auc": 0.9518,
+        "macro_balanced_closed_capable": 0.8974,
+        "macro_fpr_all_video_ids": 0.0787
+      },
+      "v5": {
+        "balanced_at_0.50": 0.8567,
+        "closed_recall": 0.9449,
+        "fpr": 0.2315,
+        "auc": 0.9379,
+        "macro_balanced_closed_capable": 0.8563,
+        "macro_fpr_all_video_ids": 0.1792
+      }
+    },
+    "v4_wins_closed_capable_video_ids": "15/17",
+    "decision": "v4 wins; v5 held; v4 remains safer default; 0.50 stays",
+    "caveats": [
+      "driver-state labels, not per-eye human annotations",
+      "only 2/5 official-test IDs have microsleep; the card does not map IDs to new/repeat drivers",
+      "video-disjoint, not verified subject-disjoint",
+      "v5 folded fp32 vs v4 int8-ready ONNX; v5 int8 self-clip sanity changed only 0.09 pp"
+    ]
+  },
+  "int8_sanity": {
+    "artifact_note": "re-quantized from the packaged folded ONNX, not the packaged espdl",
+    "evaluation_balanced_at_0.50": 0.9707,
+    "delta_vs_fp32": -0.0009,
+    "device_validation": "packaged .espdl ran on the ESP32-S3; controlled open/closed test separated 0.000-0.080 from 0.953-0.999 and produced MICROSLEEP at 2,181 ms"
+  },
+  "artifacts": {
+    "checkpoint": "ocec.pt",
+    "folded_onnx": "ocec_folded.onnx",
+    "dynamic_onnx": "ocec_dynamic.onnx",
+    "int8_espdl": "ocec.espdl",
+    "quant_config": "ocec.json",
+    "quant_info": "ocec.info",
+    "hashes": "SHA256SUMS.txt",
+    "metrics": "metrics_summary.json",
+    "decision": "DECISION.md",
+    "target_fp32": "eval_face_glass_1_r48.json",
+    "target_int8": "eval_face_glass_1_r48_int8.json",
+    "target_face_glass_2_fp32": "eval_face_glass_2_r48.json",
+    "target_face_glass_2_v4": "eval_face_glass_2_v4.json",
+    "fl3d_official_test_v5": "eval_fl3d_test_r48.json",
+    "fl3d_official_test_v4": "eval_fl3d_test_v4.json",
+    "fl3d_train_support_v5": "data/audit/fl3d/fl3d_train_r48.json",
+    "fl3d_train_support_v4": "data/audit/fl3d/fl3d_train_v4.json",
+    "fl3d_audit": "data/audit/fl3d/README.md"
+  },
+  "known_limitations": [
+    "Device validation is a single-subject smoke test on one board; it is not production validation.",
+    "The observed 3.0-3.6 fps and 52-135 ms eye-pair latency (typical 90-135 ms) are acceptable for the smoke test but are not a performance guarantee.",
+    "Target calibration uses one subject and MediaPipe EAR pseudo-labels.",
+    "The candidate is worse than v4 on every external set available at the time at 0.50; the new FL3D target-domain set also favours v4 and shows lower v5 AUC, so v5 is held.",
+    "FL3D is video-disjoint, not subject-disjoint; only 2/5 official-test IDs have closed-eye frames, the card does not prove which IDs are the new drivers, and its labels are driver-state rather than per-eye human labels.",
+    "Commercial use, consent, and data licence remain unresolved."
+  ]
+}

@@ -1,0 +1,47 @@
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFrameworkVersion>v4.6.2</TargetFrameworkVersion>
+    <RootNamespace>Drowsy.App</RootNamespace>
+    <AssemblyName>Drowsy</AssemblyName>
+    <LangVersion>latest</LangVersion>
+    <OutputPath>bin\</OutputPath>
+    <!-- 32-bit only: the x86 CLR's GC stack walk fails its own GS-cookie
+         check (0xC0000409 / clr.dll+0x5DF455, CrawlFrame::SetCurGSCookie)
+         while another thread is inside a native call, which kills the app
+         every few minutes.  x64 walks stacks with unwind info and does not
+         take that path.  Verified: x86 harness dies in 1-10 min, x64 runs
+         60 min clean.  winsqlite3.dll ships for both architectures. -->
+    <PlatformTarget>x64</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <DebugType>none</DebugType>
+    <Optimize>true</Optimize>
+    <!-- Per-monitor DPI awareness: see app.manifest and AutoScaleMode.Dpi in
+         MainForm.  Without it Windows bitmap-stretches the window at 125%. -->
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="Drowsy.Core">
+      <HintPath>..\core\bin\Drowsy.Core.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Scripted-test data and the offline Vietnamese voice pack.  Both are
+         copied next to Drowsy.exe so the app never needs a TTS voice or a
+         working directory outside the project. -->
+    <Content Include="scenarios\*.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="cues\vi\*.wav">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

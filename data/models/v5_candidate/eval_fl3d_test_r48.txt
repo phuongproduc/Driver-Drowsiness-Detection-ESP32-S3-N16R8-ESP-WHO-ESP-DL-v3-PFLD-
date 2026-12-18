@@ -1,0 +1,16 @@
+model      : data\models\v5_candidate\ocec_folded.onnx
+manifest   : data\manifests\fl3d_test.csv
+threshold  : 0.50 (fixed; no sweep)
+rows       : 4288
+label rule : microsleep=closed, alert=open, yawning dropped
+subjects   : 5 FL3D video IDs; 2 have alert+microsleep, 3 are open-eye only; video IDs are not verified participant IDs. The official test split has 3 new + 2 repeat drivers.
+
+P1042762_720         n= 2650 closed= 654 bal=0.7453 rec=0.9511 fpr=0.4604 auc=0.9360 conf=0.377 unsure=4.8%
+P1042780_720         n=  276 closed=   0 bal=nan rec=nan fpr=0.0217 auc=nan conf=0.475 unsure=0.4%
+P1043081_720         n=  304 closed=   0 bal=nan rec=nan fpr=0.0592 auc=nan conf=0.428 unsure=3.6%
+P1043086_720         n=  344 closed=   0 bal=nan rec=nan fpr=0.0581 auc=nan conf=0.410 unsure=3.5%
+P1043106_720         n=  714 closed= 178 bal=0.9188 rec=0.9551 fpr=0.1175 auc=0.9791 conf=0.424 unsure=2.8%
+MACRO closed-capable (2) n= 3364 closed= 832 bal=0.8320 rec=0.9531 fpr=0.2890 auc=0.9576 conf=0.400 unsure=3.8%
+MACRO all video IDs (5)      fpr=0.1434  (open-only IDs=3)
+POOLED               n= 4288 closed= 832 bal=0.8275 rec=0.9519 fpr=0.2969 auc=0.9549 conf=0.397 unsure=4.0%
+coverage  : 2/5 video IDs have both alert and microsleep; 3 are open-eye FPR only

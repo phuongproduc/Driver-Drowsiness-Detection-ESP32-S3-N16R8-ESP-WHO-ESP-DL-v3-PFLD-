@@ -1,0 +1,32 @@
+{
+  "id": "glasses-50cm-open",
+  "title": "Kính 50 cm - mở mắt 30 giây",
+  "description": "Giữ mắt mở, nhìn thẳng vào camera ở khoảng 50 cm. Kiểm tra không có cảnh báo giả và PERCLOS ổn định. Có thể dùng kính hoặc không kính nếu IOD nằm trong khoảng cho phép.",
+  "precheck": {
+    "obs": [
+      "OBSERVABLE"
+    ],
+    "max_perclos": 0.2,
+    "min_coverage": 0.3,
+    "fresh_ms": 3000
+  },
+  "steps": [
+    {
+      "at_ms": 0,
+      "duration_ms": 30000,
+      "cue": "bat_dau",
+      "text": "Giữ mắt mở, nhìn thẳng vào camera. Không nói chuyện."
+    }
+  ],
+  "expect": {
+    "obs": [
+      "OBSERVABLE"
+    ],
+    "states": [
+      "AWAKE",
+      "UNRELIABLE"
+    ],
+    "alarm": false,
+    "max_perclos": 0.25
+  }
+}

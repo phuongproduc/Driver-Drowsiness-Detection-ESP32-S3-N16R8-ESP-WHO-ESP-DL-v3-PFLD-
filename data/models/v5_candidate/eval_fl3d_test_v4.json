@@ -1,0 +1,89 @@
+{
+  "manifest": "data\\manifests\\fl3d_test.csv",
+  "onnx": "data\\models\\v4\\ocec_int8ready.onnx",
+  "size": 32,
+  "threshold": 0.5,
+  "label_rule": "microsleep=closed, alert=open, yawning dropped",
+  "subject_note": "5 FL3D video IDs; 2 have alert+microsleep, 3 are open-eye only; video IDs are not verified participant IDs. The official test split has 3 new + 2 repeat drivers.",
+  "subjects": {
+    "P1042762_720": {
+      "n": 2650,
+      "closed": 654,
+      "open": 1996,
+      "bal": 0.9254541192476696,
+      "recall": 0.8944954128440367,
+      "fpr": 0.0435871743486974,
+      "auc": 0.9804639860761278,
+      "conf": 0.3664705753326416,
+      "unsure": 0.04264150943396226
+    },
+    "P1042780_720": {
+      "n": 276,
+      "closed": 0,
+      "open": 276,
+      "bal": null,
+      "recall": null,
+      "fpr": 0.0036231884057971015,
+      "auc": null,
+      "conf": 0.46625497937202454,
+      "unsure": 0.0036231884057971015
+    },
+    "P1043081_720": {
+      "n": 304,
+      "closed": 0,
+      "open": 304,
+      "bal": null,
+      "recall": null,
+      "fpr": 0.05263157894736842,
+      "auc": null,
+      "conf": 0.40168461203575134,
+      "unsure": 0.04276315789473684
+    },
+    "P1043086_720": {
+      "n": 344,
+      "closed": 0,
+      "open": 344,
+      "bal": null,
+      "recall": null,
+      "fpr": 0.0,
+      "auc": null,
+      "conf": 0.45993149280548096,
+      "unsure": 0.00872093023255814
+    },
+    "P1043106_720": {
+      "n": 714,
+      "closed": 178,
+      "open": 536,
+      "bal": 0.9298591313097434,
+      "recall": 0.9044943820224719,
+      "fpr": 0.04477611940298507,
+      "auc": 0.9845924870031864,
+      "conf": 0.420387327671051,
+      "unsure": 0.03221288515406162
+    }
+  },
+  "macro_closed_capable": {
+    "bal": 0.9276566252787065,
+    "recall": 0.8994948974332543,
+    "fpr": 0.04418164687584124,
+    "auc": 0.982528236539657,
+    "conf": 0.3934289515018463,
+    "unsure": 0.03742719729401194,
+    "n": 3364,
+    "closed": 832
+  },
+  "macro_fpr_all": 0.028923612220969598,
+  "closed_capable_video_ids": 2,
+  "open_only_video_ids": 3,
+  "pooled": {
+    "n": 4288,
+    "closed": 832,
+    "open": 3456,
+    "bal": 0.9297987891737891,
+    "recall": 0.8966346153846154,
+    "fpr": 0.037037037037037035,
+    "auc": 0.9837789073628918,
+    "conf": 0.3918653130531311,
+    "unsure": 0.035680970149253734
+  }
+}

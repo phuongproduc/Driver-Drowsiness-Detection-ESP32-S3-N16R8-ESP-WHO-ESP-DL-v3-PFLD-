@@ -1,0 +1,68 @@
+{
+  "id": "v5-yaw-scan",
+  "title": "V5 · Quay đầu trái/phải 45° (30 giây)",
+  "description": "Góc camera hiện tại, firmware v5, ngưỡng 0.50. Giữ mặt trong khung và quay đầu chậm: giữa 5 giây, trái 45° 5 giây, giữa 5 giây, phải 45° 5 giây, giữa 10 giây. Mục tiêu: v5 vẫn thấy mặt, IOD không sụp, không báo động giả khi mắt mở. Không dùng kính.",
+  "precheck": {
+    "obs": [
+      "OBSERVABLE"
+    ],
+    "max_perclos": 0.2,
+    "min_coverage": 0.3,
+    "fresh_ms": 3000
+  },
+  "steps": [
+    {
+      "at_ms": 0,
+      "duration_ms": 5000,
+      "cue": "bat_dau",
+      "text": "Nhìn thẳng, giữ yên 5 giây.",
+      "mark": "center_0"
+    },
+    {
+      "at_ms": 5000,
+      "duration_ms": 5000,
+      "cue": "",
+      "text": "Quay đầu chậm sang trái 45°, giữ 5 giây.",
+      "mark": "yaw_left"
+    },
+    {
+      "at_ms": 10000,
+      "duration_ms": 5000,
+      "cue": "giu_yen",
+      "text": "Về giữa, nhìn thẳng 5 giây.",
+      "mark": "center_1"
+    },
+    {
+      "at_ms": 15000,
+      "duration_ms": 5000,
+      "cue": "",
+      "text": "Quay đầu chậm sang phải 45°, giữ 5 giây.",
+      "mark": "yaw_right"
+    },
+    {
+      "at_ms": 20000,
+      "duration_ms": 5000,
+      "cue": "giu_yen",
+      "text": "Về giữa, nhìn thẳng 5 giây.",
+      "mark": "center_2"
+    },
+    {
+      "at_ms": 25000,
+      "duration_ms": 5000,
+      "cue": "giu_yen",
+      "text": "Giữ nguyên, mắt mở đến hết.",
+      "mark": "hold"
+    }
+  ],
+  "expect": {
+    "obs": [
+      "OBSERVABLE"
+    ],
+    "states": [
+      "AWAKE",
+      "UNRELIABLE"
+    ],
+    "alarm": false,
+    "max_perclos": 0.3
+  }
+}

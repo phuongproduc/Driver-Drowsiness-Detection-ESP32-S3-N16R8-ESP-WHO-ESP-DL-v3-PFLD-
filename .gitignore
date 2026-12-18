@@ -1,0 +1,53 @@
+# Downloads and derived data — never commit
+data/raw/
+data/crops/
+data/manifests/
+data/*.html
+data/*.csv
+data/*.png
+# Grouped-CV checkpoints and fold manifests are reproducible, and large
+data/models/cv/
+
+# Quantisation venv (esp-ppq pins its own torch)
+.venv-ppq/
+
+# Logs and scratch
+*.log
+*.out
+*.err
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Previous project is a reference checkout, not our source
+reference/prev-project/.git/
+
+# ESP-IDF build output and downloaded dependencies
+firmware/build/
+firmware/build-host/
+firmware/managed_components/
+firmware/sdkconfig
+firmware/sdkconfig.old
+
+# Ingest server: the database and the SQL Server export are runtime output
+server/data/
+*.db
+*.db-wal
+*.db-shm
+data/sqlserver.sql
+
+# Desktop app (MSBuild) build output
+desktop/**/bin/
+desktop/**/obj/
+
+# Local training / audit artefacts and snapshots — keep on disk, not in git
+data/crops48/
+data/audit/
+data/models/exp_*/
+data/models/cv_width15/
+data/models/*.csv
+hardware/drowsy_schematic/.history/
+reference/
+backup/
+output/

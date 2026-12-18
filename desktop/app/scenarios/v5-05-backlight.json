@@ -1,0 +1,44 @@
+{
+  "id": "v5-backlight",
+  "title": "V5 · Ngược sáng mạnh (30 giây)",
+  "description": "Góc camera hiện tại, firmware v5, ngưỡng 0.50. Bắt đầu đủ sáng; sau 5 giây bật đèn/cửa sổ ngược sáng phía sau đầu 20 giây; sau đó tắt đèn ngược sáng và bật lại ánh sáng bình thường 5 giây. Mục tiêu an toàn: không báo động giả; nếu mất mặt phải chuyển UNRELIABLE/FACE_LOST, không được coi là mắt nhắm. Đây là test chịu đựng, không phải test độ chính xác.",
+  "precheck": {
+    "obs": [
+      "OBSERVABLE"
+    ],
+    "max_perclos": 0.2,
+    "min_coverage": 0.3,
+    "fresh_ms": 3000
+  },
+  "steps": [
+    {
+      "at_ms": 0,
+      "duration_ms": 5000,
+      "cue": "bat_dau",
+      "text": "Giữ vị trí bình thường, mắt mở 5 giây.",
+      "mark": "baseline"
+    },
+    {
+      "at_ms": 5000,
+      "duration_ms": 20000,
+      "cue": "giu_yen",
+      "text": "Bật đèn ngược sáng phía sau (hoặc quay mặt về cửa sổ), giữ 20 giây.",
+      "mark": "backlight_on"
+    },
+    {
+      "at_ms": 25000,
+      "duration_ms": 5000,
+      "cue": "giu_yen",
+      "text": "Tắt đèn ngược sáng, bật lại ánh sáng bình thường, giữ 5 giây.",
+      "mark": "backlight_off"
+    }
+  ],
+  "expect": {
+    "states": [
+      "AWAKE",
+      "UNRELIABLE"
+    ],
+    "alarm": false,
+    "max_perclos": 0.3
+  }
+}

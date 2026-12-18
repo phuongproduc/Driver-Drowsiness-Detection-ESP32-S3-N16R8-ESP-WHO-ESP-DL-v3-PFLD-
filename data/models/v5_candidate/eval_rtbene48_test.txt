@@ -1,0 +1,23 @@
+﻿model: data/models/exp_glasses/r48/ocec_folded.onnx
+manifest: data\manifests\rtbene48.csv split='test' subject='' rows=64082
+all                          n=64082 closed= 3388 bal=0.8187 recall=0.6538 fpr=0.0164 auc=0.9564
+
+[glasses]
+no                           n=64082 closed= 3388 bal=0.8187 recall=0.6538 fpr=0.0164 auc=0.9564
+
+[reflections]
+unknown                      n=64082 closed= 3388 bal=0.8187 recall=0.6538 fpr=0.0164 auc=0.9564
+
+[lighting]
+unknown                      n=64082 closed= 3388 bal=0.8187 recall=0.6538 fpr=0.0164 auc=0.9564
+
+[subject]
+rtbene_s000                  n=25730 closed= 1862 bal=0.8244 recall=0.6525 fpr=0.0037 auc=0.9763
+rtbene_s011                  n=25634 closed= 1384 bal=0.8341 recall=0.6712 fpr=0.0031 auc=0.9554
+rtbene_s015                  n= 3620 closed=   58 bal=0.7893 recall=0.7586 fpr=0.1800 auc=0.8762
+rtbene_s016                  n= 9098 closed=   84 bal=0.6501 recall=0.3214 fpr=0.0213 auc=0.9500
+
+[glasses x reflections]
+no/unknown                   n=64082 closed= 3388 bal=0.8187 recall=0.6538 fpr=0.0164 auc=0.9564
+
+dumped: C:\Users\Moderator\AppData\Local\Temp\opencode\v5_eval\r48_rtbene48.npz

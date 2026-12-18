@@ -1,0 +1,7 @@
+## Pinned to the versions the reference build was validated against, so the
+## esp-dl C++ API (Model / ImagePreprocessor / MSR+MNP postprocessors) cannot
+## drift under us.
+dependencies:
+  idf: ">=5.3"
+  espressif/esp-dl: "3.3.9"
+  espressif/esp32-camera: "2.1.7"

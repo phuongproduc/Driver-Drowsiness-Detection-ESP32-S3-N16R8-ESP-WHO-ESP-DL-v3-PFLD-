@@ -1,0 +1,66 @@
+﻿model: data/models/exp_glasses/r48/ocec_folded.onnx
+manifest: data\manifests\rpi_drowsy.csv split='test' subject='' rows=33430
+all                          n=33430 closed= 4388 bal=0.8498 recall=0.7147 fpr=0.0151 auc=0.9575
+
+[glasses]
+unknown                      n=33430 closed= 4388 bal=0.8498 recall=0.7147 fpr=0.0151 auc=0.9575
+
+[reflections]
+unknown                      n=33430 closed= 4388 bal=0.8498 recall=0.7147 fpr=0.0151 auc=0.9575
+
+[lighting]
+unknown                      n=33430 closed= 4388 bal=0.8498 recall=0.7147 fpr=0.0151 auc=0.9575
+
+[subject]
+rpi_20241228_201359          n=  691 closed=  121 bal=0.9717 recall=0.9504 fpr=0.0070 auc=0.9942
+rpi_20241228_202614          n=  653 closed=  141 bal=0.7753 recall=0.5603 fpr=0.0098 auc=0.9247
+rpi_20241228_203008          n=  708 closed=  155 bal=0.9605 recall=0.9355 fpr=0.0145 auc=0.9975
+rpi_20241228_204508          n=  695 closed=   82 bal=0.9118 recall=0.8415 fpr=0.0179 auc=0.9668
+rpi_20241228_205716          n=  712 closed=  255 bal=0.8475 recall=0.7804 fpr=0.0853 auc=0.9366
+rpi_20241228_205833          n=  708 closed=  163 bal=0.7982 recall=0.6442 fpr=0.0477 auc=0.8785
+rpi_20241228_210724          n=  718 closed=  193 bal=0.8981 recall=0.8342 fpr=0.0381 auc=0.9669
+rpi_20241228_210929          n=  712 closed=  224 bal=0.9433 recall=0.9420 fpr=0.0553 auc=0.9807
+rpi_20241228_211059          n=  709 closed=  183 bal=0.7787 recall=0.6011 fpr=0.0437 auc=0.8631
+rpi_20250126_162227          n=  718 closed=   44 bal=0.8108 recall=0.6364 fpr=0.0148 auc=0.9540
+rpi_20250126_163633          n=  718 closed=   87 bal=0.7103 recall=0.4253 fpr=0.0048 auc=0.9088
+rpi_20250126_163755          n=  718 closed=  108 bal=0.6389 recall=0.2778 fpr=0.0000 auc=0.9357
+rpi_20250126_164817          n=  718 closed=  122 bal=0.9310 recall=0.8770 fpr=0.0151 auc=0.9874
+rpi_20250126_165119          n=  718 closed=   65 bal=0.8477 recall=0.7077 fpr=0.0123 auc=0.9818
+rpi_20250126_165456          n=  718 closed=  127 bal=0.8999 recall=0.8031 fpr=0.0034 auc=0.9884
+rpi_20250126_165934          n=  708 closed=   24 bal=0.5201 recall=0.0417 fpr=0.0015 auc=0.9258
+rpi_20250126_170117          n=  718 closed=   32 bal=0.6243 recall=0.2500 fpr=0.0015 auc=0.8725
+rpi_20250126_170513          n=  714 closed=   87 bal=0.7241 recall=0.4483 fpr=0.0000 auc=0.9561
+rpi_20250126_170757          n=  718 closed=   85 bal=0.6412 recall=0.2824 fpr=0.0000 auc=0.9444
+rpi_20250127_064004          n=  718 closed=  110 bal=0.9529 recall=0.9273 fpr=0.0214 auc=0.9941
+rpi_20250127_064258          n=  715 closed=   87 bal=0.9569 recall=0.9425 fpr=0.0287 auc=0.9758
+rpi_20250127_064626          n=  718 closed=  106 bal=0.8493 recall=0.7264 fpr=0.0278 auc=0.9786
+rpi_20250127_065619          n=  718 closed=   24 bal=0.9885 recall=1.0000 fpr=0.0231 auc=0.9974
+rpi_20250127_065728          n=  718 closed=   64 bal=0.9657 recall=0.9375 fpr=0.0061 auc=0.9962
+rpi_20250127_070226          n=  718 closed=  124 bal=0.9171 recall=0.8629 fpr=0.0286 auc=0.9832
+rpi_20250127_070450          n=  714 closed=  118 bal=0.8950 recall=0.8051 fpr=0.0151 auc=0.9885
+rpi_20250127_070818          n=  718 closed=  105 bal=0.9667 recall=0.9333 fpr=0.0000 auc=0.9993
+rpi_20250127_071156          n=  716 closed=   89 bal=0.9390 recall=0.8876 fpr=0.0096 auc=0.9952
+rpi_20250127_071415          n=  718 closed=   36 bal=0.8867 recall=0.7778 fpr=0.0044 auc=0.9895
+rpi_20250127_071642          n=  718 closed=   33 bal=0.8160 recall=0.6364 fpr=0.0044 auc=0.9877
+rpi_20250127_072348          n=  718 closed=   60 bal=0.7750 recall=0.5500 fpr=0.0000 auc=0.9460
+rpi_20250127_072715          n=  700 closed=   82 bal=0.7781 recall=0.5610 fpr=0.0049 auc=0.9541
+rpi_20250127_072953          n=  696 closed=   72 bal=0.7244 recall=0.4583 fpr=0.0096 auc=0.9262
+rpi_20250127_124310          n=  718 closed=   70 bal=0.8599 recall=0.7429 fpr=0.0231 auc=0.9245
+rpi_20250127_124748          n=  718 closed=   42 bal=0.8401 recall=0.7143 fpr=0.0340 auc=0.8863
+rpi_20250127_125117          n=  718 closed=   14 bal=0.6779 recall=0.3571 fpr=0.0014 auc=0.9513
+rpi_20250127_125455          n=  718 closed=   76 bal=0.8289 recall=0.6579 fpr=0.0000 auc=0.9211
+rpi_20250127_125807          n=  703 closed=   68 bal=0.5213 recall=0.0441 fpr=0.0016 auc=0.7475
+rpi_20250127_131812          n=  669 closed=   94 bal=0.9533 recall=0.9362 fpr=0.0296 auc=0.9897
+rpi_20250127_132034          n=  718 closed=  134 bal=0.8640 recall=0.7537 fpr=0.0257 auc=0.9764
+rpi_20250127_132729          n=  714 closed=   62 bal=0.8187 recall=0.6452 fpr=0.0077 auc=0.9722
+rpi_20250127_133002          n=  718 closed=   82 bal=0.9481 recall=0.9024 fpr=0.0063 auc=0.9774
+rpi_20250127_133806          n=  718 closed=   55 bal=0.7424 recall=0.4909 fpr=0.0060 auc=0.9268
+rpi_20250127_134042          n=  697 closed=   50 bal=0.7915 recall=0.6000 fpr=0.0170 auc=0.9176
+rpi_20250127_134428          n=  711 closed=   93 bal=0.8110 recall=0.6237 fpr=0.0016 auc=0.9565
+rpi_20250127_134711          n=  718 closed=   62 bal=0.8731 recall=0.7903 fpr=0.0442 auc=0.9596
+rpi_20250127_134941          n=  717 closed=   78 bal=0.6787 recall=0.3590 fpr=0.0016 auc=0.9458
+
+[glasses x reflections]
+unknown/unknown              n=33430 closed= 4388 bal=0.8498 recall=0.7147 fpr=0.0151 auc=0.9575
+
+dumped: C:\Users\Moderator\AppData\Local\Temp\opencode\v5_eval\r48_rpi48.npz

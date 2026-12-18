@@ -1,0 +1,45 @@
+{
+  "id": "bare-50cm-closure",
+  "title": "Không kính 50 cm - nhắm 5 giây",
+  "description": "Giữ mắt mở 10 giây, nhắm mắt 5 giây, rồi mở mắt 15 giây. Phải phát hiện MICROSLEEP và bật còi; còi phải tắt sau khi mở mắt.",
+  "precheck": {
+    "obs": [
+      "OBSERVABLE"
+    ],
+    "max_perclos": 0.2,
+    "min_coverage": 0.3,
+    "fresh_ms": 3000
+  },
+  "steps": [
+    {
+      "at_ms": 0,
+      "duration_ms": 10000,
+      "cue": "bat_dau",
+      "text": "Giữ mắt mở, nhìn thẳng. Chuẩn bị nhắm mắt."
+    },
+    {
+      "at_ms": 10000,
+      "duration_ms": 5000,
+      "cue": "nham_5",
+      "text": "Nhắm mắt 5 giây.",
+      "mark": "closure"
+    },
+    {
+      "at_ms": 15000,
+      "duration_ms": 15000,
+      "cue": "mo_mat",
+      "text": "Mở mắt, giữ mắt mở."
+    }
+  ],
+  "expect": {
+    "obs": [
+      "OBSERVABLE"
+    ],
+    "states": [
+      "MICROSLEEP"
+    ],
+    "alarm": true,
+    "release_ms": 8000,
+    "max_perclos": 0.5
+  }
+}

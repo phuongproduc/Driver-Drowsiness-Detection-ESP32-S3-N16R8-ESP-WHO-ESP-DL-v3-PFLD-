@@ -1,0 +1,41 @@
+{
+  "id": "glasses-20cm-too-close",
+  "title": "Kính 20 cm - close guard",
+  "description": "Đặt mặt quá gần khoảng 20 cm. Thiết bị phải báo TOO_CLOSE, PERCLOS bằng 0 và tuyệt đối không bật còi dù nhắm mắt.",
+  "precheck": {
+    "obs": [
+      "TOO_CLOSE"
+    ],
+    "max_perclos": 0.001,
+    "min_coverage": 0.0,
+    "fresh_ms": 3000
+  },
+  "steps": [
+    {
+      "at_ms": 0,
+      "duration_ms": 10000,
+      "cue": "qua_gan",
+      "text": "Giữ nguyên ở khoảng 20 cm; mắt mở."
+    },
+    {
+      "at_ms": 10000,
+      "duration_ms": 5000,
+      "cue": "nham_5",
+      "text": "Nhắm mắt 5 giây.",
+      "mark": "closure"
+    },
+    {
+      "at_ms": 15000,
+      "duration_ms": 10000,
+      "cue": "mo_mat",
+      "text": "Mở mắt."
+    }
+  ],
+  "expect": {
+    "obs": [
+      "TOO_CLOSE"
+    ],
+    "alarm": false,
+    "max_perclos": 0.001
+  }
+}

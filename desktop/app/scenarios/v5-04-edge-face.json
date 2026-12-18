@@ -1,0 +1,61 @@
+{
+  "id": "v5-edge-face",
+  "title": "V5 · Mặt ở mép khung (30 giây)",
+  "description": "Góc camera hiện tại, firmware v5, ngưỡng 0.50. Bắt đầu ở giữa; dịch mặt sang mép trái 7 giây, về giữa 5 giây, mép phải 7 giây, về giữa 6 giây. Mục tiêu: v5 vẫn detect, không mất dấu, không báo động giả. Nếu face=0, lưu /frame và /snapshot vào preview/.",
+  "precheck": {
+    "obs": [
+      "OBSERVABLE"
+    ],
+    "max_perclos": 0.2,
+    "min_coverage": 0.3,
+    "fresh_ms": 3000
+  },
+  "steps": [
+    {
+      "at_ms": 0,
+      "duration_ms": 5000,
+      "cue": "bat_dau",
+      "text": "Nhìn thẳng, giữ yên 5 giây.",
+      "mark": "center_0"
+    },
+    {
+      "at_ms": 5000,
+      "duration_ms": 7000,
+      "cue": "",
+      "text": "Dịch mặt sang mép trái khung, vẫn nhìn camera, giữ 7 giây.",
+      "mark": "edge_left"
+    },
+    {
+      "at_ms": 12000,
+      "duration_ms": 5000,
+      "cue": "giu_yen",
+      "text": "Về giữa, nhìn thẳng 5 giây.",
+      "mark": "center_1"
+    },
+    {
+      "at_ms": 17000,
+      "duration_ms": 7000,
+      "cue": "",
+      "text": "Dịch mặt sang mép phải khung, vẫn nhìn camera, giữ 7 giây.",
+      "mark": "edge_right"
+    },
+    {
+      "at_ms": 24000,
+      "duration_ms": 6000,
+      "cue": "giu_yen",
+      "text": "Về giữa, giữ mắt mở đến hết.",
+      "mark": "center_2"
+    }
+  ],
+  "expect": {
+    "obs": [
+      "OBSERVABLE"
+    ],
+    "states": [
+      "AWAKE",
+      "UNRELIABLE"
+    ],
+    "alarm": false,
+    "max_perclos": 0.3
+  }
+}

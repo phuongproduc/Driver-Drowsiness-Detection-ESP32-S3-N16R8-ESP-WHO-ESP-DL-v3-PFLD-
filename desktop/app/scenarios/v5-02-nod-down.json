@@ -1,0 +1,75 @@
+{
+  "id": "v5-nod-down",
+  "title": "V5 · Gật đầu xuống 25° (30 giây)",
+  "description": "Góc camera hiện tại, firmware v5, ngưỡng 0.50. Cúi đầu 25° trong 3 giây rồi ngẩng lên, lặp 3 lần; mắt vẫn mở. Mục tiêu: không báo động giả khi đầu cúi, kiểm tra nod/pose và face tracking. Không dùng kính.",
+  "precheck": {
+    "obs": [
+      "OBSERVABLE"
+    ],
+    "max_perclos": 0.2,
+    "min_coverage": 0.3,
+    "fresh_ms": 3000
+  },
+  "steps": [
+    {
+      "at_ms": 0,
+      "duration_ms": 5000,
+      "cue": "bat_dau",
+      "text": "Nhìn thẳng, mắt mở 5 giây.",
+      "mark": "center_0"
+    },
+    {
+      "at_ms": 5000,
+      "duration_ms": 3000,
+      "cue": "",
+      "text": "Cúi đầu chậm 25°, giữ 3 giây.",
+      "mark": "nod_1"
+    },
+    {
+      "at_ms": 8000,
+      "duration_ms": 5000,
+      "cue": "giu_yen",
+      "text": "Ngẩng lên, nhìn thẳng 5 giây.",
+      "mark": "center_1"
+    },
+    {
+      "at_ms": 13000,
+      "duration_ms": 3000,
+      "cue": "",
+      "text": "Cúi đầu 25°, giữ 3 giây.",
+      "mark": "nod_2"
+    },
+    {
+      "at_ms": 16000,
+      "duration_ms": 5000,
+      "cue": "giu_yen",
+      "text": "Ngẩng lên, nhìn thẳng 5 giây.",
+      "mark": "center_2"
+    },
+    {
+      "at_ms": 21000,
+      "duration_ms": 3000,
+      "cue": "",
+      "text": "Cúi đầu 25°, giữ 3 giây.",
+      "mark": "nod_3"
+    },
+    {
+      "at_ms": 24000,
+      "duration_ms": 6000,
+      "cue": "giu_yen",
+      "text": "Ngẩng lên, giữ mắt mở đến hết.",
+      "mark": "center_3"
+    }
+  ],
+  "expect": {
+    "obs": [
+      "OBSERVABLE"
+    ],
+    "states": [
+      "AWAKE",
+      "UNRELIABLE"
+    ],
+    "alarm": false,
+    "max_perclos": 0.3
+  }
+}

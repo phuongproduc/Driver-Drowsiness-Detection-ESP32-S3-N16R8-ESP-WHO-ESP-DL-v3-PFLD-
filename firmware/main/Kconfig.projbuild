@@ -1,0 +1,66 @@
+menu "Drowsiness device"
+
+    menu "WiFi (station)"
+
+        config DROWSY_WIFI_SSID
+            string "SSID"
+            default ""
+            help
+                Leave empty to run fully offline. The alarm never depends on the
+                network: an empty SSID only disables telemetry and events.
+
+        config DROWSY_WIFI_PASSWORD
+            string "Password"
+            default ""
+
+        config DROWSY_WIFI_AP_FALLBACK
+            bool "Start a SoftAP when the SSID is empty"
+            default y
+            help
+                With no station credentials the board would be unreachable, so
+                the camera preview and the status page need a network. This
+                starts a 2.4 GHz access point instead; telemetry, MQTT and TCP
+                stay disabled because there is no server on that network.
+                Useful for a phone/laptop preview during setup.
+
+        config DROWSY_AP_SSID
+            string "SoftAP SSID"
+            depends on DROWSY_WIFI_AP_FALLBACK
+            default "drowsy-preview"
+
+        config DROWSY_AP_PASSWORD
+            string "SoftAP password (empty or >= 8 chars)"
+            depends on DROWSY_WIFI_AP_FALLBACK
+            default "preview123"
+
+    endmenu
+
+    menu "Server"
+
+        config DROWSY_SERVER_HOST
+            string "Server host or IP"
+            default "192.168.1.100"
+
+        config DROWSY_UDP_PORT
+            int "UDP telemetry port"
+            range 1 65535
+            default 5000
+
+        config DROWSY_MQTT_PORT
+            int "MQTT port"
+            range 1 65535
+            default 1883
+
+        config DROWSY_TCP_PORT
+            int "TCP snapshot/backfill port"
+            range 1 65535
+            default 5001
+
+    endmenu
+
+    config DROWSY_HTTP_PORT
+        int "Local HTTP port"
+        range 1 65535
+        default 80
+
+endmenu

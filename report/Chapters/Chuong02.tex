@@ -1,0 +1,203 @@
+\label{Chuong02}
+
+Chương này trình bày kiến trúc và thiết kế của hệ thống. Trọng tâm là đường xử lý tại chỗ trên ESP32-S3, từ khung hình JPEG của camera đến quyết định cảnh báo, cùng các kênh truyền dữ liệu và ứng dụng desktop phục vụ quan sát. Các thông số được nêu ở đây là thông số thiết kế; kết quả đo trên board được trình bày ở Chương~\ref{chuong3_name}.
+
+\subsection{Kiến trúc tổng thể}
+
+Hệ thống được tổ chức thành hai phần. Phần thứ nhất là thiết bị biên, gồm camera OV5640, vi điều khiển ESP32-S3, còi, đèn báo và nút xác nhận. Thiết bị tự thu nhận hình ảnh, phát hiện khuôn mặt, phân loại trạng thái mắt, tính toán mức buồn ngủ và ra quyết định cảnh báo ngay trên board. Phần thứ hai là các kênh quan sát tùy chọn, gồm UDP, TCP, MQTT, HTTP và ứng dụng desktop. Các kênh này không tham gia vào quyết định cảnh báo; chúng chỉ truyền trạng thái, sự kiện và hình ảnh xem trước để người vận hành theo dõi.
+
+Cách tổ chức này xuất phát từ yêu cầu an toàn: cảnh báo phải hoạt động ngay cả khi mất mạng, mất máy chủ hoặc ứng dụng desktop bị đóng. Đường xử lý tại chỗ vì vậy được thiết kế độc lập với đường truyền thông. Khi mạng gặp sự cố, thiết bị vẫn tiếp tục phát hiện và cảnh báo; dữ liệu chỉ bị mất ở phía quan sát.
+
+\placeholderfig{he_thong_tong_the}{Sơ đồ khối tổng thể của hệ thống}{Vẽ sơ đồ khối gồm camera OV5640, ESP32-S3, khối xử lý ảnh, khối quyết định, còi và đèn, cùng các kênh UDP, TCP, MQTT, HTTP nối tới ứng dụng desktop và máy chủ. Sinh viên tự vẽ để bảo đảm đúng phần cứng thực tế.}
+
+\subsection{Thiết kế phần cứng}
+
+Thiết bị sử dụng module ESP32-S3-N16R8 với hai lõi Xtensa LX7, tần số danh định 240 MHz, 16 MB bộ nhớ flash và 8 MB PSRAM. Camera OV5640 được kết nối qua giao tiếp DVP và có khả năng nén JPEG ngay trong cảm biến, nhờ đó vi điều khiển không phải truyền toàn bộ ảnh thô qua bus. Ở chế độ VGA, mỗi khung hình JPEG có kích thước khoảng 17--22 KB, phù hợp với băng thông và bộ nhớ của thiết bị.
+
+Các ngoại vi cảnh báo được chọn để dễ quan sát và dễ thay thế. Còi tích cực được điều khiển qua GPIO21, đèn đỏ ở GPIO47 dùng cho trạng thái buồn ngủ hoặc vi giấc ngủ, đèn xanh ở GPIO48 dùng cho trạng thái tỉnh táo, và nút xác nhận ở GPIO14 được kéo lên bên trong. Các chân này được chọn để tránh xung đột với bus camera, bộ nhớ flash, PSRAM, USB và UART. Trên một số board phát triển, GPIO48 còn nối với đèn RGB trên board; khi đó cần dùng đèn ngoài hoặc đổi chân trong tệp cấu hình phần cứng.
+
+\begin{table}[H]
+\centering
+\caption{Các thành phần phần cứng chính}
+\label{tab:phan_cung}
+\begin{tabular}{|p{3.0cm}|p{6.2cm}|p{5.0cm}|}
+\hline
+\textbf{Khối} & \textbf{Linh kiện hoặc thông số} & \textbf{Chức năng} \\
+\hline
+Vi điều khiển & ESP32-S3-N16R8, 2 lõi LX7, 240 MHz, 16 MB flash, 8 MB PSRAM & Chạy firmware, suy luận mô hình, điều khiển ngoại vi \\
+\hline
+Camera & OV5640, giao tiếp DVP, JPEG trong cảm biến, VGA 640$\times$480 & Thu nhận khuôn mặt và vùng mắt \\
+\hline
+Cảnh báo & Còi tích cực GPIO21, đèn đỏ GPIO47, đèn xanh GPIO48 & Cảnh báo tại chỗ bằng âm thanh và ánh sáng \\
+\hline
+Xác nhận & Nút GPIO14, kéo lên nội bộ & Tạm im cảnh báo trong 10 giây \\
+\hline
+Kết nối & USB-serial CH343, cổng COM9 trên máy phát triển & Nạp firmware và xem log \\
+\hline
+\end{tabular}
+\end{table}
+
+\placeholderfig{so_do_nguyen_ly}{Sơ đồ nguyên lý kết nối phần cứng}{Vẽ sơ đồ nguyên lý gồm ESP32-S3, OV5640, còi, hai đèn LED, nút xác nhận và nguồn. Ghi rõ chân GPIO và mức tích cực của từng tín hiệu. Sinh viên tự vẽ, không dùng sơ đồ do AI tạo.}
+
+\placeholderfig{board_thuc_te}{Ảnh chụp board ESP32-S3 và camera OV5640 trên mô hình thực tế}{Chụp cận cảnh board, camera, còi, đèn và nút xác nhận. Nên có một ảnh toàn cảnh mô hình và một ảnh cận cảnh cụm camera.}
+
+\subsection{Đường xử lý ảnh trên thiết bị}
+
+Mỗi khung hình đi qua một chuỗi xử lý cố định. Camera trả về ảnh JPEG VGA; firmware giải mã ảnh thành RGB888, thu nhỏ về 160$\times$120 để phát hiện khuôn mặt bằng mô hình MSR, sau đó dùng mô hình MNP để tinh chỉnh hộp khuôn mặt và lấy năm điểm mốc. Từ khoảng cách giữa hai mắt, firmware cắt hai vùng mắt theo tỉ lệ đã đo, đưa từng vùng về ảnh xám 32$\times$32 và phân loại bằng mô hình OCEC. Kết quả của hai mắt được đưa vào tầng đánh giá khả năng quan sát và logic tính PERCLOS.
+
+Song song với đường mắt, mô hình PFLD-68 được chạy ở tần số 2 Hz để lấy 68 điểm mốc khuôn mặt~\cite{pFLD2019}. Từ các điểm mốc này, firmware tính tỉ lệ miệng MAR cho bài toán ngáp và dùng sáu điểm mốc để giải bài toán PnP, ước lượng góc pitch, yaw và roll của đầu. Tần số 2 Hz được chọn vì PFLD có chi phí tính toán lớn hơn nhiều so với OCEC; đặt nó ngoài đường xử lý mắt giúp tín hiệu mắt không bị giảm tần số.
+
+\placeholderfig{quy_trinh_xu_ly}{Sơ đồ pipeline xử lý một khung hình}{Vẽ luồng từ camera VGA, giải mã JPEG, phát hiện khuôn mặt, cắt mắt, phân loại OCEC, đánh giá khả năng quan sát, tính PERCLOS và ra quyết định; nhánh phụ PFLD-68 cho MAR và tư thế đầu. Ghi rõ tần số của từng khối.}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\linewidth]{Figures/device_frame.jpg}
+\caption{Một khung hình VGA thu từ camera OV5640 trong quá trình thử nghiệm}
+\label{fig:khung_hinh}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\linewidth]{Figures/eye_boxes_overlay.png}
+\caption{Hộp khuôn mặt, hai vùng mắt và các điểm mốc được vẽ trên khung hình thực tế}
+\label{fig:hop_le}
+\end{figure}
+
+Kích thước vùng mắt không được chọn tùy ý. Trên các clip tự thu, tỉ lệ giữa cạnh hộp mắt và khoảng cách hai mắt có trung vị 0,604, phân vị 10 là 0,591 và phân vị 90 là 0,646. Firmware vì vậy dùng cạnh vùng mắt bằng 0,604 lần khoảng cách hai mắt. Tỉ lệ 0,44 từng được dùng trước đó tạo ra vùng mắt rộng hơn khoảng 10\% so với dữ liệu huấn luyện và làm giảm chất lượng phân loại. Khoảng cách hai mắt cũng là thước đo khoảng cách làm việc: dưới 40 px, vùng mắt bị phóng đại từ ảnh quá nhỏ và bị coi là không đủ tin cậy; mục tiêu thiết kế là khoảng 55 px trở lên.
+
+\subsection{Mô hình phân loại trạng thái mắt}
+
+Mô hình OCEC nhận một ảnh xám 32$\times$32 và trả về một giá trị logit, sau khi qua hàm kích hoạt sẽ thành xác suất mắt nhắm. Mô hình được huấn luyện trên dữ liệu mắt công khai kết hợp dữ liệu tự thu, sau đó được lượng tử hóa INT8 để chạy trên ESP32-S3. Kích thước mô hình sau lượng tử hóa là 54.960 byte, phù hợp với bộ nhớ flash và cho phép suy luận với chi phí khoảng 2,2 MMAC cho mỗi vùng mắt.
+
+\placeholderfig{kien_truc_ocec}{Sơ đồ kiến trúc mô hình phân loại trạng thái mắt}{Vẽ sơ đồ mô hình từ đầu vào 32$\times$32, các lớp tích chập và lớp phân loại, đến đầu ra một logit. Ghi rõ số kênh, kích thước đặc trưng và phép toán chính. Sinh viên tự vẽ theo mô hình đã huấn luyện.}
+
+Mỗi khung hình có thể cho hai xác suất, tương ứng với mắt trái và mắt phải theo thứ tự ảnh. Trong báo cáo, hai giá trị này được gọi là $p_l$ và $p_r$. Giá trị $-1$ có nghĩa là vùng mắt không được phân loại do không đủ điều kiện quan sát. Một mắt có xác suất cao thường chỉ là một lần chớp hoặc một cái liếc xuống; firmware chỉ dùng cả hai mắt và thời gian duy trì để kết luận vi giấc ngủ.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.34\linewidth]{Figures/eye_open.jpg}
+\hspace{0.06\linewidth}
+\includegraphics[width=0.34\linewidth]{Figures/eye_closed.jpg}
+\caption{Cặp ảnh mắt mở và mắt nhắm từ camera của thiết bị}
+\label{fig:cap_mat}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\linewidth]{Figures/eye_patches.png}
+\caption{Các mẫu mắt 32$\times$32 sau khi cắt và chuẩn hóa kích thước}
+\label{fig:patch_mat}
+\end{figure}
+
+Có một chi tiết cần lưu ý khi đọc kết quả. Trong một số khung hình, đường bao mí mắt do PFLD trả về lệch xuống khoảng 6--8 px so với đường bao thực, trong khi tâm hộp mắt do bộ phát hiện trả về chỉ lệch khoảng 4 px theo phương ngang. Đây là sai lệch đã biết của mô hình điểm mốc, không phải lỗi cắt vùng mắt. Vì vậy, khi so sánh $p_l$ và $p_r$, cần xem xét cả chất lượng ảnh và độ tươi của điểm mốc, không chỉ dựa vào chênh lệch giữa hai giá trị.
+
+\subsection{Logic phát hiện buồn ngủ}
+
+Trước khi kết luận, hệ thống đánh giá khả năng quan sát của từng khung hình. Một khung hình chỉ được coi là quan sát được khi có khuôn mặt, khoảng cách hai mắt đủ lớn, vùng mắt không bị che khuất, góc đầu không quá nghiêng và mô hình trả về kết quả hợp lệ. Các trạng thái không quan sát được gồm mất khuôn mặt, mắt bị che, khuôn mặt quá nhỏ, góc đầu quá lớn và hai mắt cho kết quả mâu thuẫn. Tầng này có vai trò quan trọng: mất dấu mắt không đồng nghĩa với buồn ngủ, và một hệ thống an toàn không được biến việc mất tín hiệu thành cảnh báo.
+
+Tỉ lệ mắt EAR được dùng như một bằng chứng bổ sung cho mô hình phân loại. Khi PFLD còn mới, EAR nhỏ hơn hoặc bằng 0,145 được coi là mí mắt đã đóng; giá trị lớn hơn hoặc bằng 0,155 được coi là mắt mở. Khoảng giữa hai ngưỡng là vùng trễ để tránh dao động. Nếu EAR xác nhận mí đóng, xác suất của mô hình được nâng lên tối thiểu 0,90 để một vùng ảnh tối hoặc mâu thuẫn không thể phủ nhận một lần nhắm mắt thật. Ngược lại, khi góc đầu quá lớn, EAR không còn đáng tin và hệ thống chuyển sang trạng thái không quan sát được.
+
+PERCLOS được tính trong cửa sổ 60 giây. Mỗi khung hình quan sát được đóng góp một giá trị 0 hoặc 1; các khung hình không quan sát được không được tính vào mẫu số. Hệ thống chuyển sang mức buồn ngủ khi PERCLOS vượt 0,15 và trở lại bình thường khi giảm dưới 0,10, với điều kiện độ phủ của cửa sổ đạt ít nhất 0,50. Ngưỡng 0,15 và 0,10 được giữ từ các thực nghiệm trước, không thay đổi trong đồ án này.
+
+Vi giấc ngủ là trường hợp nghiêm trọng hơn và có đường quyết định riêng. Hệ thống vào trạng thái vi giấc ngủ khi cả hai mắt có xác suất nhắm ít nhất 0,85 trong 1.000 ms liên tục, hoặc khi EAR xác nhận mí mắt đóng trong cùng khoảng thời gian. Đường thứ hai cần thiết vì trong điều kiện tối, vùng ảnh của một mắt có thể tối hơn mắt còn lại và không đạt ngưỡng 0,85, dù mắt thực sự đã nhắm. Khi vi giấc ngủ được xác nhận, còi phát liên tục và chỉ nhả sau khi mắt mở trở lại và hết thời gian giữ an toàn.
+
+Ngáp được phát hiện từ tỉ lệ miệng MAR, với ngưỡng vào 0,20 và ngưỡng ra 0,12. Một lần ngáp phải kéo dài ít nhất 800 ms, có thời gian chờ 2 giây để tránh đếm trùng, và chỉ được tính khi các điểm mốc còn mới. Ngáp là tín hiệu bổ trợ, không trực tiếp điều khiển còi. Tương tự, tư thế đầu được ước lượng từ PnP và dùng để đếm số lần cúi đầu theo quy tắc ``cúi xuống rồi ngẩng lên''; kết quả này chỉ được báo cáo, không phải đầu vào của cảnh báo.
+
+Khi đầu cúi quá thấp đến mức không thể đọc mắt, hệ thống chuyển sang bộ đếm không xác định. Sau 10 giây ở trạng thái này, thiết bị phát một tiếng nhắc; sau 30 giây, thiết bị phát cảnh báo liên tục. Bộ đếm chỉ được xóa khi có bằng chứng đo được rằng mắt đã trở lại hoặc đầu đã ngẩng lên, không bị xóa chỉ vì không còn thấy khuôn mặt. Cách xử lý này tránh việc một người ngất hoặc gục xuống khỏi tầm camera lại được coi là ``không có chuyện gì''.
+
+\begin{table}[H]
+\centering
+\caption{Các thông số chính của logic phát hiện}
+\label{tab:nguong}
+\begin{tabular}{|p{4.2cm}|p{3.0cm}|p{7.0cm}|}
+\hline
+\textbf{Thông số} & \textbf{Giá trị} & \textbf{Ý nghĩa} \\
+\hline
+Ngưỡng EAR đóng / mở & 0,145 / 0,155 & Trễ giữa hai trạng thái mí mắt \\
+\hline
+Khoảng cách mắt tối thiểu & 40 px & Dưới ngưỡng này vùng mắt không đủ tin cậy \\
+\hline
+Cửa sổ PERCLOS & 60 s & Khoảng thời gian tính tỉ lệ nhắm mắt \\
+\hline
+Ngưỡng PERCLOS vào / ra & 0,15 / 0,10 & Chuyển mức buồn ngủ có trễ \\
+\hline
+Độ phủ tối thiểu & 0,50 & Tỉ lệ khung hình quan sát được trong cửa sổ \\
+\hline
+Vi giấc ngủ & 0,85 trong 1.000 ms & Cả hai mắt hoặc mí mắt được xác nhận đóng \\
+\hline
+Ngáp & MAR 0,20 / 0,12, tối thiểu 800 ms & Tín hiệu bổ trợ, không điều khiển còi \\
+\hline
+Bộ đếm đầu cúi & 10 s nhắc, 30 s cảnh báo & Dành cho trường hợp không đọc được mắt \\
+\hline
+\end{tabular}
+\end{table}
+
+Cần nêu rõ một giới hạn đã được ghi nhận. Các ngưỡng EAR được hiệu chỉnh ở khoảng cách ngồi chuẩn, tương ứng khoảng cách hai mắt trên ảnh khoảng 100 px. Khi người dùng tiến quá gần camera, khoảng cách hai mắt tăng lên khoảng 140 px, góc nhìn xuống trong khi mắt vẫn mở có thể tạo ra EAR thấp và bị hiểu nhầm là mí mắt đóng. Đồ án giữ nguyên ngưỡng và ghi nhận đây là giới hạn của điểm làm việc, không bổ sung thêm bộ lọc che chắn trong phiên bản này. Chi tiết được trình bày ở mục~\ref{sec:gioi_han_gan} của Chương~\ref{chuong3_name}.
+
+\subsection{Cảnh báo tại chỗ}
+
+Cảnh báo được tạo bởi còi và hai đèn LED. Trạng thái tỉnh táo giữ đèn xanh và im lặng; trạng thái buồn ngủ phát tiếng bíp 1 Hz, mỗi tiếng dài 120 ms; trạng thái vi giấc ngủ phát âm liên tục. Bộ đếm đầu cúi có hai mức: một tiếng nhắc dài 400 ms sau 10 giây và âm liên tục sau 30 giây. Trạng thái không quan sát được không bao giờ tự phát cảnh báo.
+
+Mọi cảnh báo đều được giữ tối thiểu 1.500 ms và chỉ được nhả sau 3.000 ms không còn mức cảnh báo. Nút xác nhận tạm im còi trong 10 giây, sau đó hệ thống tự động bật lại nếu người dùng vẫn còn buồn ngủ. Thứ tự ưu tiên là vi giấc ngủ, cảnh báo không xác định, buồn ngủ và nhắc không xác định. Cách thiết kế này bảo đảm một lần xác nhận không thể vô hiệu hóa một cơn vi giấc ngủ mới xuất hiện trong cùng khoảng thời gian.
+
+\begin{table}[H]
+\centering
+\caption{Hành vi của còi và đèn theo trạng thái}
+\label{tab:canh_bao}
+\begin{tabular}{|p{4.2cm}|p{4.0cm}|p{6.0cm}|}
+\hline
+\textbf{Trạng thái} & \textbf{Còi} & \textbf{Đèn} \\
+\hline
+Khởi tạo, tỉnh táo, không quan sát được & Im lặng & Xanh khi tỉnh táo; tắt khi không quan sát được \\
+\hline
+Buồn ngủ & Bíp 1 Hz, 120 ms & Đỏ \\
+\hline
+Vi giấc ngủ & Liên tục & Đỏ \\
+\hline
+Đầu cúi 10 s & Một tiếng 400 ms & Đỏ \\
+\hline
+Đầu cúi 30 s & Liên tục & Đỏ \\
+\hline
+Đã xác nhận & Im 10 s rồi tự bật lại nếu còn buồn ngủ & Theo trạng thái hiện tại \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Truyền thông và lưu trữ}
+
+Thiết bị hỗ trợ bốn kênh truyền thông độc lập. UDP gửi telemetry 5 Hz, chứa trạng thái, PERCLOS, độ phủ, khoảng cách mắt, tư thế đầu và các giá trị mắt. TCP dùng cho phiên có xác nhận: thiết bị gửi snapshot 1 Hz và sự kiện, máy nhận trả lời bằng thông điệp xác nhận; cơ chế đánh dấu cho phép gửi bù sau khi mất kết nối. MQTT dùng cho sự kiện QoS 1, bản tin trạng thái last will và telemetry~\cite{mqtt5}; HTTP cung cấp các điểm cuối phục vụ kiểm tra trạng thái, xác nhận và xem trước hình ảnh.
+
+Các kênh này dùng chung một mô hình dữ liệu nhưng khác nhau về mức bảo đảm. Telemetry là dữ liệu tuần hoàn và có thể mất; sự kiện là dữ liệu không được phép mất hoặc đánh số lại, nên được giữ trong bộ đệm và gửi lại theo thứ tự. Thiết bị không gửi bù ồ ạt khi kết nối lại; mỗi giây chỉ gửi tối đa một bản tin xác nhận, trừ khi có yêu cầu kết thúc gửi bù. Cách làm này tránh tạo ra các đợt bùng nổ dữ liệu làm nghẽn mạng nội bộ.
+
+\begin{table}[H]
+\centering
+\caption{Các kênh truyền thông của hệ thống}
+\label{tab:kenh}
+\begin{tabular}{|p{2.6cm}|p{3.0cm}|p{8.6cm}|}
+\hline
+\textbf{Kênh} & \textbf{Chiều} & \textbf{Nội dung chính} \\
+\hline
+UDP & Thiết bị đến máy nhận & Telemetry 5 Hz: trạng thái, PERCLOS, độ phủ, khoảng cách mắt, tư thế đầu, xác suất hai mắt \\
+\hline
+TCP & Hai chiều & Snapshot 1 Hz, sự kiện, xác nhận, gửi bù sau khi mất kết nối \\
+\hline
+MQTT & Thiết bị đến broker & Sự kiện QoS 1, trạng thái last will, telemetry \\
+\hline
+HTTP & Máy khách đến thiết bị & Trạng thái, xác nhận, xem trước một khung hình kèm lớp phủ \\
+\hline
+\end{tabular}
+\end{table}
+
+Toàn bộ dữ liệu quan sát được lưu trong cơ sở dữ liệu SQLite trên máy tính. Ứng dụng desktop ghi mỗi bản tin telemetry, sự kiện và phiên kết nối thành một dòng, kèm thời gian nhận và nguồn. Cơ sở dữ liệu có cơ chế lưu trước khi ghi và chính sách xóa dữ liệu cũ sau 7 ngày, có thể thay đổi bằng biến môi trường. Ứng dụng không lưu hình ảnh, không ghi âm và không ghi video; khung hình xem trước chỉ được giải mã, vẽ lớp phủ và thay thế, không ghi ra đĩa.
+
+\subsection{Ứng dụng desktop}
+
+Ứng dụng desktop được xây dựng bằng WinForms trên .NET Framework 4.6.2, chạy hoàn toàn cục bộ và không cần Internet. Cửa sổ chính gồm một dải trạng thái, bốn thẻ kênh, một banner trạng thái lớn và tám tab dữ liệu. Dải trạng thái cho biết ứng dụng đang chạy hay dừng, trạng thái nhận của từng kênh và địa chỉ kết nối. Banner hiển thị mức hiện tại, lý do, trạng thái còi, PERCLOS, độ phủ, xác suất hai mắt, số lần cúi đầu và tư thế đầu.
+
+Tám tab gồm Live, Camera, PERCLOS, Events, TCP sessions, MQTT, Device HTTP và Protocol log. Tab Live hiển thị các dòng telemetry mới nhất; tab Camera hiển thị khung hình xem trước kèm hộp khuôn mặt, vùng mắt, điểm mốc và trục tư thế; tab PERCLOS hiển thị diễn biến theo thời gian; tab Events liệt kê sự kiện và trạng thái xác nhận; các tab còn lại hiển thị phiên TCP, bản tin MQTT, phản hồi HTTP và log giao thức. Ứng dụng chỉ cho phép một cửa sổ chạy tại một thời điểm để tránh tranh chấp cổng.
+
+Phần xem trước được thiết kế như một công cụ chẩn đoán, không phải một hệ thống ghi hình. Khung hình và lớp phủ đến trong cùng một phản hồi HTTP, nên một điểm không bao giờ được vẽ lên khung hình khác. Tốc độ hiển thị phụ thuộc vào tốc độ xử lý của thiết bị và chu kỳ yêu cầu, không bao giờ cao hơn tốc độ khung hình thực của thiết bị. Ứng dụng không lưu ảnh, không ghi âm, không ghi video và không ghi các điểm mốc ra đĩa.
+
+\subsection{Kết luận chương 2}
+
+Chương 2 đã trình bày kiến trúc tổng thể, thiết kế phần cứng, pipeline xử lý ảnh, mô hình phân loại mắt, logic phát hiện buồn ngủ, cảnh báo tại chỗ, các kênh truyền thông và ứng dụng desktop. Các lựa chọn thiết kế đều xuất phát từ ba ràng buộc: chạy được trên tài nguyên hạn chế của ESP32-S3, không phụ thuộc vào mạng và không biến việc mất tín hiệu thành cảnh báo. Chương~\ref{chuong3_name} sẽ trình bày dữ liệu, quá trình huấn luyện, kết quả triển khai và các thử nghiệm trên board thật.

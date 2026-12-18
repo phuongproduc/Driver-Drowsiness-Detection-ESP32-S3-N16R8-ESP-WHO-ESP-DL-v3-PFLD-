@@ -1,0 +1,253 @@
+\label{Chuong03}
+
+Chương này trình bày môi trường triển khai, dữ liệu, quá trình huấn luyện và lượng tử hóa, kết quả chạy trên board thật, ứng dụng desktop và các hạn chế của hệ thống. Các số liệu được phân biệt rõ giữa kết quả đo trên thiết bị, kết quả chạy trên máy tính và các suy luận từ log; những trường hợp chưa kiểm chứng được nêu riêng.
+
+\subsection{Môi trường triển khai}
+
+Firmware được xây dựng bằng ESP-IDF v5.3.5 trên Windows, nạp qua cổng USB-serial CH343 (COM9). Board sử dụng module ESP32-S3-N16R8 và camera OV5640 như đã mô tả ở Chương~\ref{chuong2_name}. Ứng dụng desktop được xây dựng bằng WinForms trên .NET Framework 4.6.2 với MSBuild 18, không dùng .NET SDK, NuGet hay kết nối Internet. Máy chủ tham chiếu dùng Python, SQLite và có thể dùng SQL Server; broker MQTT dùng Mosquitto. Các công cụ xử lý ảnh và đánh giá trên máy tính dùng OpenCV~\cite{opencv}.
+
+Quá trình kiểm chứng gồm bốn mức. Mức thứ nhất là kiểm thử trên máy tính cho các hàm xử lý, logic trạng thái và giao thức. Mức thứ hai là kiểm thử vòng lặp qua socket và broker thật trên loopback. Mức thứ ba là chạy trên board với camera, còi, đèn và nút xác nhận. Mức thứ tư là các phiên đo có người tham gia, được ghi log và đối chiếu thủ công. Kết quả ở mức một và hai không thay thế được kết quả ở mức ba và bốn; báo cáo vì vậy trình bày riêng từng mức.
+
+\subsection{Dữ liệu huấn luyện và đánh giá}
+
+Dữ liệu mắt được lấy từ hai nguồn. Nguồn thứ nhất là bộ dữ liệu MRL Eye Dataset, gồm 84.898 mẫu mắt của 37 người, được chia thành 72.126 mẫu huấn luyện, 7.312 mẫu kiểm định và 5.460 mẫu kiểm tra. Trong tổng số mẫu MRL, có 41.946 mẫu mắt nhắm và 42.952 mẫu mắt mở. Nguồn thứ hai là dữ liệu tự thu từ một người trong hai điều kiện ánh sáng, gồm 2.464 mẫu huấn luyện ở điều kiện sáng và 969 mẫu kiểm tra ở điều kiện tối. Hai phiên đeo kính cung cấp thêm 1.734 và 1.676 mẫu để đánh giá, không dùng để huấn luyện.
+
+\begin{table}[H]
+\centering
+\caption{Thống kê các bộ dữ liệu mắt}
+\label{tab:du_lieu}
+\begin{tabular}{|p{4.0cm}|p{2.2cm}|p{2.4cm}|p{5.0cm}|}
+\hline
+\textbf{Bộ dữ liệu} & \textbf{Số mẫu} & \textbf{Vai trò} & \textbf{Ghi chú} \\
+\hline
+MRL, 37 người & 84.898 & Huấn luyện, kiểm định, kiểm tra & Ảnh hồng ngoại; 41.946 nhắm, 42.952 mở \\
+\hline
+Tự thu, ánh sáng mạnh & 2.464 & Huấn luyện & Cùng một người; nền sáng \\
+\hline
+Tự thu, ánh sáng yếu & 969 & Kiểm tra & Cùng người, khác điều kiện sáng; không dùng để huấn luyện \\
+\hline
+Đeo kính, hai phiên & 3.410 & Đánh giá & Không dùng để huấn luyện \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{Figures/dataset_audit.png}
+\caption{Một phần mẫu mắt trong bộ dữ liệu MRL và dữ liệu tự thu}
+\label{fig:dataset_audit}
+\end{figure}
+
+Các mẫu mắt được cắt theo cùng một quy tắc: cạnh vùng mắt bằng 0,604 lần khoảng cách hai mắt, sau đó đưa về ảnh xám 32$\times$32. Trên dữ liệu tự thu, khoảng cách hai mắt có phân vị 5, 50 và 95 lần lượt là 56,7; 61,5 và 66,5 px. Tỉ lệ cắt 0,604 được lấy từ trung vị của tỉ lệ giữa cạnh hộp mắt và khoảng cách hai mắt, với phân vị 10 là 0,591 và phân vị 90 là 0,646. Việc dùng cùng một quy tắc cho huấn luyện và triển khai giúp mô hình nhìn thấy vùng ảnh giống với lúc chạy thật.
+
+Cần phân biệt hai loại tổng quát hóa. Kết quả trên tập kiểm tra MRL là kết quả trên người chưa thấy trong huấn luyện, nhưng ở miền ảnh hồng ngoại. Kết quả trên clip tự thu ánh sáng yếu là kết quả trên cùng một người, khác điều kiện ánh sáng, nên chỉ đo được khả năng thích nghi miền và điều kiện, không đo được khả năng tổng quát hóa theo người. Báo cáo không gộp hai con số này thành một tuyên bố chung.
+
+\subsection{Huấn luyện và lượng tử hóa}
+
+Mô hình ban đầu được huấn luyện trên MRL. Khi đánh giá trên dữ liệu tự thu, mô hình có AUC cao nhưng điểm quyết định tại ngưỡng 0,50 bị lệch về phía ``mở'': độ chính xác cân bằng chỉ đạt 0,8220 trên clip ánh sáng yếu, dù AUC đạt 0,9930. Nguyên nhân là sự dịch chuyển miền giữa ảnh hồng ngoại và ảnh màu trong nhà, không phải mô hình mất khả năng phân biệt. Vì vậy, mô hình được tinh chỉnh trên MRL kết hợp clip ánh sáng mạnh, với 8 epoch và tốc độ học $5\times10^{-4}$; clip ánh sáng yếu được giữ hoàn toàn ngoài tập huấn luyện.
+
+Sau tinh chỉnh, độ chính xác cân bằng trên tập kiểm tra MRL là 0,9478 và trên clip ánh sáng yếu là 0,9826. Một ngưỡng 0,50 gần tối ưu trên cả hai miền, nên firmware giữ ngưỡng này thay vì dịch ngưỡng để che lấp khác biệt. Đây là điểm quan trọng: việc dịch ngưỡng chỉ làm đẹp một tập dữ liệu nhưng không giải quyết nguyên nhân.
+
+Mô hình sau đó được lượng tử hóa INT8. Trên tập con MRL gồm 2.000 mẫu, độ chính xác cân bằng tăng nhẹ từ 0,9434 lên 0,9458; trên clip ánh sáng yếu, độ chính xác cân bằng giảm từ 0,9826 xuống 0,9765, tương đương 0,62 điểm phần trăm. AUC gần như không đổi, lần lượt 0,9970 và 0,9988. Kích thước mô hình sau lượng tử hóa là 54.960 byte. Tỉ lệ nhiễu lớn nhất theo từng lớp là 0,115\% ở lớp tích chập đầu tiên; các lớp còn lại đều dưới 0,003\%.
+
+\begin{table}[H]
+\centering
+\caption{Kết quả mô hình trước và sau lượng tử hóa}
+\label{tab:ket_qua_mo_hinh}
+\begin{tabular}{|p{3.6cm}|p{3.2cm}|p{3.2cm}|p{3.6cm}|}
+\hline
+\textbf{Phiên bản} & \textbf{MRL test} & \textbf{Clip ánh sáng yếu} & \textbf{Ghi chú} \\
+\hline
+v1, huấn luyện MRL & 0,9468 & 0,8220 & AUC 0,9930 trên clip; lệch ngưỡng \\
+\hline
+v2, tinh chỉnh & 0,9478 & 0,9826 & Một ngưỡng 0,50 dùng cho cả hai miền \\
+\hline
+v2 INT8 & 0,9458 & 0,9765 & Giảm 0,62 điểm phần trăm trên clip; mô hình 54.960 byte \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Triển khai firmware}
+
+Firmware hoàn chỉnh có kích thước 3,85 MB, còn 27\% dung lượng của phân vùng OTA 5 MB. Bốn mô hình chiếm khoảng 1,05 MB, trong đó PFLD-68 chiếm 831.808 byte. Việc tăng dung lượng phân vùng OTA từ 3,75 MB lên 5 MB là cần thiết để chứa cả mô hình phát hiện khuôn mặt, mô hình phân loại mắt, mô hình điểm mốc và phần mạng.
+
+\begin{table}[H]
+\centering
+\caption{Kích thước các mô hình được nhúng trong firmware}
+\label{tab:mo_hinh}
+\begin{tabular}{|p{5.2cm}|p{3.0cm}|p{5.8cm}|}
+\hline
+\textbf{Mô hình} & \textbf{Kích thước} & \textbf{Chức năng} \\
+\hline
+MSR face detection & 61.168 byte & Đề xuất vùng khuôn mặt ở 160$\times$120 \\
+\hline
+MNP face detection & 129.968 byte & Tinh chỉnh hộp và lấy 5 điểm mốc \\
+\hline
+OCEC eye classifier & 54.960 byte & Phân loại mắt mở/nhắm ở 32$\times$32 \\
+\hline
+PFLD-68 landmark & 831.808 byte & 68 điểm mốc cho MAR và tư thế đầu \\
+\hline
+\end{tabular}
+\end{table}
+
+Chu kỳ cảm biến đo được là 90,1 ms, tương đương 11,1 fps. Vòng lặp giải mã, phát hiện khuôn mặt và phân loại mắt mất 98--130 ms, tương đương khoảng 7,7 Hz khi có khuôn mặt trong điều kiện đo. PFLD và PnP được chạy mỗi 500 ms và tiêu tốn thêm 163--179 ms cho mỗi lần. Trong các phiên có ánh sáng yếu hoặc có xem trước, tốc độ xử lý quan sát được thấp hơn, khoảng 3,4--6,2 fps; đây là tốc độ của hệ thống thực tế, không phải tốc độ danh định của cảm biến.
+
+Firmware có 1.320 kiểm tra trên máy tính, bao gồm logic trạng thái, PERCLOS, cảnh báo, ngáp, cúi đầu, giao thức và các trường hợp biên. Các kiểm tra này chạy trước khi nạp board và được dùng để tái hiện các lỗi đã gặp, chẳng hạn lỗi cảnh báo lại sau khi người dùng đã tỉnh. Kết quả kiểm tra trên máy tính không thay thế cho việc đo trên board, nhưng giúp thu hẹp phạm vi lỗi trước khi thử nghiệm thực tế.
+
+\subsection{Kết quả thực nghiệm trên board}
+
+\subsubsection{Ba thử nghiệm chức năng}
+
+Ba thử nghiệm đầu tiên được thực hiện riêng rẽ trên cùng một board, cùng camera và cùng người tham gia vào ngày 23 tháng 11 năm 2026. Mỗi thử nghiệm chỉ kiểm tra một hành vi để tránh nhầm lẫn nguyên nhân khi có lỗi. Trong thử nghiệm mắt mở, người tham gia ngồi yên, mắt mở; trong thử nghiệm nhắm mắt, người tham gia nhắm cả hai mắt theo hiệu lệnh rồi mở lại; trong thử nghiệm ngáp, người tham gia ngáp một lần rồi ngồi yên.
+
+\begin{table}[H]
+\centering
+\caption{Kết quả ba thử nghiệm chức năng trên board}
+\label{tab:ba_test}
+\begin{tabular}{|p{3.8cm}|p{2.8cm}|p{7.4cm}|}
+\hline
+\textbf{Thử nghiệm} & \textbf{Kết quả} & \textbf{Diễn biến chính} \\
+\hline
+Mắt mở, 44,6 s & Không cảnh báo & Trạng thái AWAKE; PERCLOS bằng 0 sau khởi động; độ phủ trung bình 0,724 \\
+\hline
+Hai mắt nhắm, 114,9 s & Có cảnh báo & Vi giấc ngủ sau 1,2 s; còi liên tục; nhả sau khi mở mắt; không tự báo lại trong 55 s còn lại \\
+\hline
+Một lần ngáp, 119,2 s & Đếm đúng một lần & MAR vượt 0,20; bộ đếm tăng đúng một lần; còi im lặng \\
+\hline
+\end{tabular}
+\end{table}
+
+\placeholderfig{thuc_te_mat_mo}{Ảnh chụp phiên thử nghiệm mắt mở trên board}{Chụp màn hình ứng dụng hoặc ảnh chụp mô hình thực tế ở trạng thái AWAKE, không có còi. Nên thấy rõ khuôn mặt và đèn xanh.}
+
+\placeholderfig{thuc_te_mat_nham}{Ảnh chụp phiên thử nghiệm nhắm mắt và cảnh báo vi giấc ngủ}{Chụp màn hình ứng dụng ở trạng thái MICROSLEEP, có còi hoặc đèn đỏ, kèm số liệu PERCLOS và xác suất hai mắt.}
+
+\placeholderfig{thuc_te_ngap}{Ảnh chụp phiên thử nghiệm ngáp}{Chụp màn hình ứng dụng hoặc ảnh chụp người tham gia đang ngáp, kèm bộ đếm ngáp tăng lên 1.}
+
+\subsubsection{Bộ kiểm thử an toàn P0}
+
+Bộ kiểm thử an toàn P0 được thực hiện ngày 24 tháng 11 năm 2026, tập trung vào câu hỏi ngược với các thử nghiệm chức năng: liệu việc ``không nhìn rõ mắt'' có bị biến thành cảnh báo buồn ngủ hay không. Mười lăm phiên đo mới được thực hiện, bao gồm mắt mở lâu, che ống kính, quay đầu, nhìn xuống với mắt mở, cúi đầu, lặp lại chu kỳ nhắm mở, ngáp, đeo kính và thay đổi khoảng cách.
+
+\begin{table}[H]
+\centering
+\caption{Tóm tắt bộ kiểm thử an toàn P0}
+\label{tab:p0}
+\begin{tabular}{|p{4.0cm}|p{3.2cm}|p{6.8cm}|}
+\hline
+\textbf{Tình huống} & \textbf{Kết quả} & \textbf{Ghi nhận} \\
+\hline
+Mắt mở 10 phút & Không cảnh báo & PERCLOS lớn nhất 0,023; độ phủ trung vị 0,78 \\
+\hline
+Che ống kính 10 s & Không cảnh báo & 106/106 dòng im lặng; trạng thái FACE\_LOST hoặc EYES\_HIDDEN \\
+\hline
+Quay đầu hai bên & Không cảnh báo & 105/105 dòng im lặng; không có chuỗi nhắm mạnh \\
+\hline
+Nhìn xuống mắt mở, sau đó nhắm thật & Nhắm thật có cảnh báo & Nhìn xuống bị ẩn; lần nhắm thật đạt vi giấc ngủ sau 1,917 s \\
+\hline
+Cúi đầu, kiểm soát âm & Không cảnh báo & Bộ đếm không xác định ở IDLE; 12 s không đọc được mắt nhưng đầu vẫn thẳng \\
+\hline
+Cúi đầu, kiểm soát dương & Có nhắc và cảnh báo & Nhắc sau 10,06 s; cảnh báo sau 30,5 s; xóa sau khoảng 1 s khi mắt trở lại \\
+\hline
+Lặp chu kỳ nhắm mở & Có điều kiện & Nhắm sâu EAR 0,114 đạt vi giấc ngủ sau 1,952 s; nhắm nông không đạt \\
+\hline
+Ba lần ngáp & Đếm đủ ba lần & Không cảnh báo; ngáp chỉ là tín hiệu bổ trợ \\
+\hline
+Đeo kính & Không báo giả & Có phiên mắt không đọc được; phiên đủ sáng đọc đúng và cảnh báo đúng \\
+\hline
+Khoảng cách xa, IOD 40 & Không cảnh báo & Khoảng 1,25 m; IOD 40--45 còn quan sát được, dưới 40 là TOO\_SMALL \\
+\hline
+Khoảng cách gần, IOD 140 & Báo giả một lần & Khoảng 20 cm, đầu cúi 30,4$^\circ$; xem mục~\ref{sec:gioi_han_gan} \\
+\hline
+\end{tabular}
+\end{table}
+
+Các kết quả này cho thấy tầng đánh giá khả năng quan sát đã ngăn được phần lớn các trường hợp ``mất tín hiệu'' bị hiểu nhầm thành buồn ngủ. Che ống kính, quay đầu và cúi đầu đều không tạo ra cảnh báo buồn ngủ. Khi đầu cúi đủ lâu, hệ thống dùng một bộ đếm riêng để nhắc và cảnh báo, nhưng không ghi nhận đó là mức DROWSY. Đây là khác biệt có chủ đích: mức DROWSY cần bằng chứng về mắt, còn bộ đếm đầu cúi chỉ nói rằng mắt đã không được kiểm tra trong một khoảng thời gian.
+
+Một điểm chưa hoàn thiện được ghi nhận trung thực. Trong thử nghiệm lặp chu kỳ nhắm mở, một lần nhắm nông kéo dài nhưng không đạt ngưỡng đã không tạo cảnh báo, dù người tham gia xác nhận đó là một lần nhắm có chủ đích. Nguyên nhân là vùng ảnh mắt phải tối hơn mắt trái và không đạt ngưỡng 0,85, trong khi EAR chưa vượt ngưỡng xác nhận mí đóng. Điều này cho thấy cảnh báo hiện được ``gánh'' bởi bằng chứng mí mắt từ PFLD; vùng ảnh mắt trong điều kiện ánh sáng yếu chưa phải là nhân chứng thứ hai đủ tin cậy.
+
+\subsubsection{Khoảng cách, kính và giới hạn ở khoảng cách gần}
+\label{sec:gioi_han_gan}
+
+Khoảng cách làm việc được kiểm tra ở hai đầu. Ở khoảng 1,25 m, khoảng cách hai mắt trung vị là 40 px và có lúc xuống 30 px. Hệ thống vẫn phát hiện được khuôn mặt nhưng phần lớn các khung hình là TOO\_SMALL; không có cảnh báo giả. Ở khoảng cách gần, một sự cố đã xảy ra và được ghi nhận là giới hạn của phiên bản hiện tại.
+
+Ngày 27 tháng 11 năm 2026, người vận hành tiến sát camera và nhìn xuống màn hình với mắt mở. Board đã đưa ra cảnh báo vi giấc ngủ với PERCLOS 0,940, độ phủ 0,55, khoảng cách hai mắt 140 px, góc cúi đầu 30,4$^\circ$ và thời gian còi kêu 21.921 ms. Người vận hành xác nhận mắt vẫn mở. Đây là cảnh báo giả, xuất phát từ đường hình học của mí mắt chứ không phải từ lớp phủ hiển thị.
+
+Cơ chế được suy ra từ log như sau. Một khung hình muốn được xét ở tư thế cúi đầu cần vượt qua giới hạn góc 25$^\circ$; chỉ khi mí mắt được xác nhận đóng, giới hạn này mới được nới lên 35$^\circ$. Khung hình ghi nhận góc 30,4$^\circ$ và vẫn được xét, nghĩa là tại thời điểm đó EAR trung bình đã nhỏ hơn hoặc bằng 0,145. Vùng ảnh 32$\times$32 cũng đọc là nhắm, nên hai nguồn bằng chứng cùng sai. Khi EAR xác nhận mí đóng, xác suất của mô hình được nâng lên tối thiểu 0,90, khiến phép kiểm tra đối xứng 0,85 không thể phủ nhận khung hình. Kết quả là một chuỗi nhắm mạnh được hình thành từ một cái nhìn xuống.
+
+Ở khoảng cách ngồi chuẩn, cùng phiên đo cho kết quả khác. Một clip 16 giây có 87 khung hình khuôn mặt; 83 trong 87 khung hình có cả hai mắt dưới 0,5, bốn khung hình còn lại là chớp mắt đơn lẻ. Trạng thái là AWAKE, PERCLOS 0,000, độ phủ 0,74 và khoảng cách hai mắt 87 px. Một bản ghi 90 giây ở khoảng cách hai mắt 106--123 px, đầu cúi 8--16$^\circ$, cho thấy các khung hình nhìn xuống bị ẩn bởi quy tắc độ lệch mũi-miệng, EAR trung bình vẫn trên 0,145, không có chuỗi nhắm và không có cảnh báo. Board không bị khởi động lại trong phiên đo.
+
+Việc tái hiện chính xác tư thế ở 140 px không thành công vì khi tiến sát, khuôn mặt ra khỏi vùng phát hiện và khoảng cách hai mắt ghi nhận bằng 0. Do đó, cơ chế trên được suy ra từ cặp góc cúi và mức cảnh báo trong log, không phải từ một lần chạy lại đầy đủ. Báo cáo phân biệt rõ đây là suy luận có căn cứ, không phải kết quả đo trực tiếp của một lần tái hiện.
+
+Đồ án quyết định không thêm bộ lọc che chắn cho khoảng cách gần trong phiên bản này. Điểm làm việc được giữ ở khoảng 50--60 cm, tương ứng khoảng cách hai mắt khoảng 55--66 px trên ống kính hiện tại; người dùng không nên tiến sát và nhìn xuống trong lúc hệ thống đang cảnh báo. Nếu cần sử dụng ở khoảng cách gần, phải bổ sung một giới hạn trên cho khoảng cách hai mắt hoặc hiệu chỉnh lại ngưỡng EAR theo khoảng cách. Đây là hướng phát triển, không phải hành vi đã được bảo vệ trong phiên bản hiện tại.
+
+\placeholderfig{thuc_te_khoang_cach}{Ảnh minh họa khoảng cách làm việc 50--60 cm}{Chụp người tham gia ngồi đúng khoảng cách hiệu chuẩn, camera ngang tầm mắt. Có thể kèm thước hoặc vật mốc để thấy khoảng cách.}
+
+\placeholderfig{thuc_te_kinh}{Ảnh chụp phiên thử nghiệm đeo kính}{Chụp màn hình ứng dụng hoặc ảnh chụp người tham gia đeo kính, kèm trạng thái và độ phủ. Nên có cả trường hợp đủ sáng và thiếu sáng nếu có.}
+
+\placeholderfig{thuc_te_qua_gan}{Ảnh minh họa trường hợp tiến quá gần camera}{Chụp màn hình ứng dụng ở khoảng cách khoảng 20 cm, nếu còn lưu được; nếu không, có thể dùng ảnh minh họa tư thế nhìn xuống và ghi chú đây là giới hạn đã biết.}
+
+\subsection{Ứng dụng desktop và máy chủ}
+
+Ứng dụng desktop đã được kiểm tra bằng 264 kiểm tra trên máy tính, 0 lỗi, thuộc mười bộ kiểm thử gồm JSON, giao thức, lưu trữ, bảo trì, cấu hình, camera, lớp phủ, phiên, MQTT và TCP. Kiểm thử vòng lặp qua socket thật đạt 22/22; kiểm thử với broker Mosquitto thật đạt 13/13. Các kiểm tra này bao phủ cả trường hợp ảnh JPEG hợp lệ, trang lỗi HTML, mã 404, máy chủ không trả lời và cổng đã đóng. Phần lớp phủ kiểm tra việc đóng gói và phân tích khối 360 byte, xác suất âm, tuổi điểm mốc và phép ánh xạ khung hình.
+
+Máy chủ Python tham chiếu đạt 335 kiểm tra khi dùng SQL Server và 233 kiểm tra khi chỉ dùng SQLite. Trong một lần chạy trực tiếp với broker và SQL Server, máy chủ nhận 165 dòng telemetry, 6 sự kiện với 6 xác nhận, loại bỏ 6 bản tin trùng, nhận last will và xuất 8 nhóm dữ liệu 5 giây. MySQL chưa được chạy vì môi trường thử nghiệm không có MySQL và trình điều khiển tương ứng; đây là phần chưa được xác nhận.
+
+\begin{table}[H]
+\centering
+\caption{Kết quả kiểm thử phần mềm}
+\label{tab:kiem_thu_phan_mem}
+\begin{tabular}{|p{5.2cm}|p{3.0cm}|p{5.8cm}|}
+\hline
+\textbf{Thành phần} & \textbf{Kết quả} & \textbf{Ghi chú} \\
+\hline
+Firmware, kiểm tra máy tính & 1.320 kiểm tra, 0 lỗi & Logic trạng thái, cảnh báo, giao thức, trường hợp biên \\
+\hline
+Desktop, kiểm tra máy tính & 264 kiểm tra, 0 lỗi & Mười bộ kiểm thử \\
+\hline
+Desktop, vòng lặp socket & 22/22 & UDP/TCP thật, xác nhận, gửi bù, dừng khi còn kết nối \\
+\hline
+Desktop, broker MQTT & 13/13 & Mosquitto thật, QoS 1, bản tin trùng, last will \\
+\hline
+Máy chủ Python & 335 / 233 & SQL Server / chỉ SQLite; MySQL chưa chạy \\
+\hline
+\end{tabular}
+\end{table}
+
+\placeholderfig{app_main}{Ảnh chụp cửa sổ chính của ứng dụng desktop}{Chụp toàn bộ cửa sổ, thấy dải trạng thái, bốn thẻ kênh, banner trạng thái và thanh tab.}
+
+\placeholderfig{app_live}{Ảnh chụp tab Live}{Chụp tab Live với các dòng telemetry mới nhất, thấy trạng thái, PERCLOS, độ phủ và xác suất hai mắt.}
+
+\placeholderfig{app_camera}{Ảnh chụp tab Camera kèm lớp phủ}{Chụp khung hình xem trước có hộp khuôn mặt, hai vùng mắt, 68 điểm mốc và trục tư thế đầu.}
+
+\placeholderfig{app_perclos}{Ảnh chụp tab PERCLOS}{Chụp biểu đồ hoặc bảng diễn biến PERCLOS theo thời gian.}
+
+\placeholderfig{app_events}{Ảnh chụp tab Events}{Chụp danh sách sự kiện, trạng thái xác nhận và thời gian.}
+
+\placeholderfig{app_tcp}{Ảnh chụp tab TCP sessions}{Chụp phiên TCP, trạng thái kết nối và các mốc gửi bù.}
+
+\placeholderfig{app_mqtt}{Ảnh chụp tab MQTT}{Chụp các bản tin MQTT, QoS, trạng thái last will và telemetry.}
+
+\placeholderfig{app_http}{Ảnh chụp tab Device HTTP}{Chụp phản hồi trạng thái và xác nhận từ thiết bị.}
+
+\placeholderfig{app_log}{Ảnh chụp tab Protocol log}{Chụp log giao thức với các dòng nhận, gửi và lỗi.}
+
+Cần nhấn mạnh ba giới hạn của phần xem trước. Thứ nhất, đây là ảnh xem trước, không phải video: tốc độ hiển thị khoảng 1,3--2,5 fps do chu kỳ yêu cầu và tốc độ xử lý của thiết bị, không bao giờ cao hơn tốc độ khung hình thực của thiết bị. Thứ hai, thiết bị chỉ phục vụ một khung hình tại một thời điểm và một người xem; không có nhiều người xem đồng thời. Thứ ba, ứng dụng không ghi ảnh, không ghi âm, không ghi video và không lưu điểm mốc ra đĩa; khung hình chỉ được giải mã, vẽ lớp phủ và thay thế.
+
+\subsection{Đánh giá, hạn chế và hướng phát triển}
+
+Hệ thống đạt được mục tiêu chạy hoàn toàn trên thiết bị nhúng, không phụ thuộc vào mạng và có cảnh báo tại chỗ. Pipeline từ camera đến quyết định đã được triển khai trên board thật, với mô hình nhỏ đã lượng tử hóa và các thử nghiệm chức năng, an toàn được ghi log. Tầng đánh giá khả năng quan sát là đóng góp quan trọng: nó phân biệt ``mắt nhắm'' với ``không nhìn rõ mắt'' và ngăn việc mất tín hiệu bị hiểu nhầm thành buồn ngủ. Hệ thống cũng có nhiều kênh truyền thông và một ứng dụng desktop đủ để quan sát, lưu trữ và đối chiếu kết quả.
+
+Hạn chế thứ nhất là dữ liệu tự thu chỉ đến từ một người, một camera và một số điều kiện ánh sáng. Kết quả trên clip ánh sáng yếu đo khả năng thích nghi điều kiện, không đo khả năng tổng quát hóa theo người. Kết quả trên MRL là kết quả theo người nhưng ở miền hồng ngoại. Vì vậy, chưa thể khẳng định hệ thống hoạt động tốt cho mọi người dùng trong mọi điều kiện.
+
+Hạn chế thứ hai là khoảng cách làm việc. Hệ thống chỉ có giới hạn xa 40 px, chưa có giới hạn gần. Ở khoảng 20 cm, một cái nhìn xuống với mắt mở có thể tạo ra cảnh báo giả như đã trình bày ở mục~\ref{sec:gioi_han_gan}. Điểm làm việc được khuyến nghị là 50--60 cm; người dùng không nên tiến sát camera trong lúc nhìn xuống.
+
+Hạn chế thứ ba là ánh sáng và kính. Trong điều kiện ánh sáng yếu hoặc ngược sáng, vùng mắt có thể tối, mất tương phản hoặc bị cháy sáng; khi đó hệ thống chuyển sang trạng thái không quan sát được thay vì cảnh báo. Đây là hành vi an toàn, nhưng có nghĩa là hệ thống sẽ im lặng trong một số tình huống người dùng có thể đang buồn ngủ. Với kính, kết quả phụ thuộc vào việc ánh sáng có chiếu tới mắt hay không; cùng một cặp kính có thể đọc được ở phiên này và không đọc được ở phiên khác.
+
+Hạn chế thứ tư là các tín hiệu ngáp và cúi đầu chỉ có vai trò bổ trợ. Ngáp không điều khiển còi; cúi đầu được đếm nhưng không được dùng để kết luận buồn ngủ. Đây là lựa chọn có chủ đích để tránh cảnh báo giả, nhưng cũng làm giảm độ nhạy với các biểu hiện buồn ngủ không kèm nhắm mắt.
+
+Hạn chế thứ năm là một số thành phần chưa được kiểm chứng đầy đủ. Phép thử nút xác nhận trên phần cứng (nút BOOT, GPIO0) đã bị bỏ qua theo yêu cầu của người thực hiện; âm thanh thực của còi chưa được đo bằng thiết bị âm học, mà chỉ được suy ra từ thời gian điều khiển GPIO. Các tuyên bố về âm thanh vì vậy chỉ nên hiểu là tín hiệu điều khiển, không phải mức âm thanh đo được.
+
+Hướng phát triển trước mắt là bổ sung giới hạn khoảng cách gần hoặc hiệu chỉnh ngưỡng EAR theo khoảng cách, đồng thời mở rộng dữ liệu tự thu sang nhiều người, nhiều tông da, nhiều kiểu kính và nhiều điều kiện ánh sáng. Về phần cứng, có thể bổ sung camera hồng ngoại và đèn chiếu hồng ngoại để giảm phụ thuộc vào ánh sáng phòng, cải thiện khả năng đọc mắt khi đeo kính và khi làm việc ban đêm. Về mô hình, có thể thử một mô hình phân loại mắt nhận cả hai vùng mắt cùng lúc thay vì phân loại từng mắt, hoặc bổ sung mô hình phát hiện khuôn mặt nhỏ hơn để giảm tải. Về hệ thống, cần thử nghiệm dài hạn, đánh giá nhiệt, nguồn và độ ổn định trong vỏ thiết bị thực tế.
+
+\subsection{Kết luận chương 3}
+
+Chương 3 đã trình bày dữ liệu, quá trình huấn luyện và lượng tử hóa, kết quả triển khai firmware, các thử nghiệm chức năng và an toàn trên board, ứng dụng desktop và máy chủ. Hệ thống đạt được mục tiêu chạy tại chỗ, không phụ thuộc mạng, với mô hình 54.960 byte và firmware 3,85 MB. Các thử nghiệm cho thấy hệ thống phát hiện được nhắm mắt thật, đếm ngáp, xử lý được các trường hợp mất tín hiệu và giữ im lặng khi không quan sát rõ. Đồng thời, các hạn chế về dữ liệu một người, khoảng cách gần, ánh sáng, kính và các thành phần chưa kiểm chứng đã được ghi nhận. Phần kết luận sẽ tóm tắt các kết quả này và đề xuất hướng phát triển.

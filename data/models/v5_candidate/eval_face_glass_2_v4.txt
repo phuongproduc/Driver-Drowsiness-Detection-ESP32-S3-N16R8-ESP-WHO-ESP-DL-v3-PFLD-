@@ -1,0 +1,20 @@
+target clip chronological calibration
+  manifest:      data\manifests\face_glass_2.csv
+  onnx:          data/models/v4/ocec_int8ready.onnx
+  size:          32
+  fixed thresh:  0.5000
+  label source:  MediaPipe EAR pseudo-label, not human ground truth
+  split:         chronological @ 0.5000
+    calibration n=  820 closed=  167 open=  653 t=0.0000..41.8020
+    evaluation  n=  821 closed=   58 open=  763 t=41.9030..84.1070
+
+calibration gate: valid=False threshold=0.2413 reason=gain_below_gate
+  auc=1.0000 closed_recall=1.0000 fpr=0.0015 fixed_balanced=0.9641 gain=0.0352
+
+calibration half
+  fixed        n=  820 closed=  167 bal=0.9641 recall=0.9281 open_recall=1.0000 fpr=0.0000 auc=1.0000
+  calibrated   not used (calibration gate failed)
+
+evaluation half
+  fixed        n=  821 closed=   58 bal=0.9741 recall=0.9483 open_recall=1.0000 fpr=0.0000 auc=0.9992
+  calibrated   not used (calibration gate failed)

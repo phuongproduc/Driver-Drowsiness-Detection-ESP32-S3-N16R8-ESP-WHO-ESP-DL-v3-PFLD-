@@ -1,0 +1,64 @@
+\label{Chuong01}
+
+Chương này trình bày cơ sở khoa học của bài toán phát hiện buồn ngủ, các hướng tiếp cận đã được công bố và lý do lựa chọn giải pháp thị giác máy tính trên thiết bị nhúng. Nội dung chương là nền tảng để thiết kế kiến trúc hệ thống ở Chương~\ref{chuong2_name}.
+
+\subsection{Tổng quan về buồn ngủ và vi giấc ngủ}
+
+Buồn ngủ là trạng thái suy giảm tự nhiên của mức tỉnh táo, xuất hiện khi cơ thể thiếu ngủ hoặc làm việc kéo dài trong điều kiện đơn điệu. Ở giai đoạn nhẹ, người lái có thể vẫn tỉnh nhưng giảm khả năng tập trung, tăng thời gian phản ứng và dễ bỏ sót tín hiệu quan trọng. Ở giai đoạn nặng hơn, các cơn vi giấc ngủ kéo dài vài giây có thể xuất hiện mà người lái không nhận thức được. Đây là điểm nguy hiểm của buồn ngủ: nó không tạo ra một tín hiệu rõ ràng như nồng độ cồn hay tốc độ, mà âm thầm làm giảm năng lực điều khiển.
+
+Trong nghiên cứu và trong công nghiệp, mức độ nhắm mắt theo thời gian thường được dùng làm đại lượng thay thế cho mức tỉnh táo. Chỉ số PERCLOS, tức tỉ lệ thời gian mắt nhắm trong một cửa sổ quan sát, đã được chứng minh có tương quan với sự suy giảm tỉnh táo và được sử dụng rộng rãi trong các hệ thống giám sát tài xế~\cite{dinges1998}. Bên cạnh PERCLOS, tần suất chớp mắt, thời gian nhắm mắt liên tục, ngáp và tư thế đầu cũng là những dấu hiệu bổ trợ có giá trị.
+
+\subsection{Các phương pháp phát hiện buồn ngủ}
+
+Các phương pháp phát hiện buồn ngủ có thể được chia thành ba nhóm chính~\cite{ramzan2019}: dựa trên tín hiệu sinh lý, dựa trên hành vi và dựa trên trạng thái phương tiện. Nhóm thứ nhất sử dụng điện não đồ, điện tim, điện cơ hoặc điện mắt để đo trực tiếp mức tỉnh táo. Ưu điểm của nhóm này là độ chính xác cao và phản ánh được trạng thái bên trong cơ thể, nhưng thiết bị thường cồng kềnh, cần tiếp xúc điện cực và khó sử dụng lâu dài trong môi trường thực tế.
+
+Nhóm thứ hai quan sát các biểu hiện bên ngoài như trạng thái mắt, khuôn mặt, ngáp và tư thế đầu thông qua camera. Cách tiếp cận này ít xâm lấn, không cần tiếp xúc trực tiếp với người dùng và có thể triển khai bằng một camera nhỏ. Hạn chế chính là phụ thuộc vào ánh sáng, góc nhìn và khả năng che khuất khuôn mặt. Nhóm thứ ba suy ra mức tỉnh táo từ hành vi của phương tiện như độ lệch làn đường, dao động vô lăng hoặc gia tốc bất thường. Nhóm này không quan sát trực tiếp người lái và thường bị ảnh hưởng bởi điều kiện đường sá.
+
+\begin{table}[H]
+\centering
+\caption{So sánh các nhóm phương pháp phát hiện buồn ngủ}
+\label{tab:so_sanh_phuong_phap}
+\begin{tabular}{|p{3.0cm}|p{3.4cm}|p{3.6cm}|p{3.6cm}|}
+\hline
+\textbf{Nhóm phương pháp} & \textbf{Tín hiệu} & \textbf{Ưu điểm} & \textbf{Hạn chế} \\
+\hline
+Sinh lý & EEG, ECG, EOG, EMG & Độ chính xác cao, phản ánh trực tiếp trạng thái cơ thể & Cần tiếp xúc điện cực, thiết bị chuyên dụng, khó dùng lâu dài \\
+\hline
+Hành vi & Hình ảnh khuôn mặt, mắt, miệng, tư thế đầu & Không xâm lấn, chi phí thấp, dễ tích hợp camera & Phụ thuộc ánh sáng, góc nhìn, vật che khuất \\
+\hline
+Phương tiện & Độ lệch làn, vô lăng, gia tốc & Không cần gắn thiết bị lên người & Gián tiếp, phụ thuộc đường sá và kiểu xe \\
+\hline
+\end{tabular}
+\end{table}
+
+Trong phạm vi đồ án, nhóm hành vi được lựa chọn vì phù hợp với mục tiêu thiết bị nhỏ, chi phí thấp và khả năng hoạt động offline. Bài toán trọng tâm là nhận biết trạng thái mắt đủ nhanh và đủ chính xác để tính PERCLOS, đồng thời không biến các khung hình không quan sát rõ thành cảnh báo sai.
+
+\subsection{Phát hiện trạng thái mắt bằng thị giác máy tính}
+
+Có hai hướng chính để xác định mắt mở hay nhắm. Hướng thứ nhất dựa trên các điểm mốc khuôn mặt và tính khoảng cách giữa hai mí mắt, thường gọi là tỉ lệ mắt EAR. Khi mắt mở, khoảng cách mí trên và mí dưới lớn; khi mắt nhắm, khoảng cách này giảm về gần 0. Cách tính này nhẹ, dễ hiểu và phù hợp với thiết bị yếu, nhưng nhạy với góc nhìn và có thể nhầm khi mắt nhìn xuống~\cite{soukupova2016}.
+
+Hướng thứ hai sử dụng mạng nơ-ron tích chập để phân loại trực tiếp ảnh vùng mắt. Mô hình học được đặc trưng của mí mắt, lông mi và bóng đổ, nên có thể phân biệt tốt hơn trong điều kiện ánh sáng thay đổi. Đổi lại, mô hình cần dữ liệu huấn luyện đa dạng và tài nguyên tính toán nhiều hơn. Các bộ dữ liệu công khai như MRL Eye Dataset cung cấp hàng chục nghìn ảnh mắt ở nhiều điều kiện và là nguồn tham chiếu quan trọng để huấn luyện, đánh giá~\cite{mrl2018}. Bộ dữ liệu CEW cũng thường được dùng cho bài toán phân loại mắt mở/nhắm~\cite{song2014}.
+
+Các chỉ số đánh giá thường dùng gồm độ chính xác cân bằng, độ nhạy, độ đặc hiệu và điểm F1. Với bài toán mất cân bằng giữa mắt mở và mắt nhắm, độ chính xác cân bằng có ý nghĩa hơn độ chính xác thông thường vì nó tính trung bình trên cả hai lớp.
+
+\subsection{Mô hình nhẹ và thiết bị biên}
+
+ESP32-S3 là vi điều khiển tích hợp bộ xử lý Xtensa LX7 hai lõi, bộ nhớ trong và bộ nhớ ngoài, hỗ trợ camera giao tiếp song song và các tăng tốc tính toán cho học sâu~\cite{esp32s3}. Với cấu hình N16R8, thiết bị có 16 MB bộ nhớ flash và 8 MB PSRAM, đủ để chứa firmware, mô hình và ảnh JPEG của camera VGA. Tuy nhiên, tài nguyên tính toán vẫn thấp hơn nhiều so với máy tính, nên mô hình phải được thiết kế nhỏ và lượng tử hóa. Các framework như MediaPipe cung cấp sẵn pipeline điểm mốc khuôn mặt, nhưng thường được thiết kế cho máy tính hoặc thiết bị có tài nguyên lớn hơn~\cite{mediapipe2019}.
+
+Lượng tử hóa INT8 là kỹ thuật phổ biến để giảm kích thước và tăng tốc độ suy luận trên vi điều khiển. Thay vì dùng số thực 32 bit, trọng số và phép tính được biểu diễn bằng số nguyên 8 bit với các hệ số tỉ lệ. Kỹ thuật này có thể gây mất mát độ chính xác, nhưng nếu được huấn luyện và hiệu chỉnh cẩn thận thì mức giảm thường nhỏ~\cite{jacob2018}. Thư viện ESP-DL của Espressif cung cấp các phép toán và công cụ để triển khai mô hình đã lượng tử hóa trên dòng ESP32-S3~\cite{espdl}.
+
+\subsection{Các nghiên cứu liên quan}
+
+Các nghiên cứu về phát hiện buồn ngủ bằng camera thường tập trung vào ba thành phần: phát hiện khuôn mặt, xác định vùng mắt và phân loại trạng thái mắt. Ở nhóm truyền thống, các phương pháp dùng đặc trưng thủ công như HOG, LBP hoặc các bộ phân loại SVM được ưu tiên vì nhẹ và dễ triển khai. Ở nhóm học sâu, các mạng CNN nhỏ hoặc mạng được thiết kế cho thiết bị biên cho kết quả tốt hơn nhưng cần dữ liệu huấn luyện lớn hơn.
+
+Một số công trình kết hợp nhiều dấu hiệu như trạng thái mắt, ngáp và tư thế đầu để giảm cảnh báo giả. Tuy nhiên, phần lớn các hệ thống vẫn chạy trên máy tính hoặc máy chủ, hoặc chỉ dừng ở mức mô phỏng trên tập dữ liệu. Các hệ thống chạy hoàn toàn trên vi điều khiển thường gặp khó khăn về bộ nhớ, tốc độ và khả năng xử lý các trường hợp khuôn mặt không quan sát rõ.
+
+\subsection{Khoảng trống nghiên cứu và hướng tiếp cận}
+
+Từ các phân tích trên, có thể thấy ba khoảng trống chính. Thứ nhất, chưa nhiều hệ thống chứng minh được khả năng chạy hoàn toàn trên một vi điều khiển giá thấp với camera VGA. Thứ hai, các hệ thống hiện có thường chỉ quan tâm đến việc phát hiện mắt nhắm mà ít chú ý đến việc phân biệt ``mắt nhắm thật'' với ``không nhìn rõ mắt'' do góc nhìn, ánh sáng hoặc khoảng cách. Thứ ba, việc đánh giá trên board thật, với dữ liệu tự thu và các tình huống an toàn, còn ít được công bố.
+
+Đồ án tiếp cận theo hướng giải quyết đồng thời ba khoảng trống trên. Hệ thống được thiết kế để chạy trên ESP32-S3, sử dụng mô hình phân loại mắt nhỏ đã lượng tử hóa, kết hợp với một tầng đánh giá khả năng quan sát trước khi kết luận. Các quyết định về cảnh báo chỉ được đưa ra khi tín hiệu hình ảnh đủ tin cậy; khi không đủ tin cậy, hệ thống ghi nhận trạng thái không xác định thay vì suy đoán.
+
+\subsection{Kết luận chương 1}
+
+Chương 1 đã trình bày tổng quan về buồn ngủ, các nhóm phương pháp phát hiện và ưu, nhược điểm của từng nhóm. Chương cũng đã phân tích hai hướng phát hiện trạng thái mắt, giới thiệu đặc điểm của ESP32-S3 và kỹ thuật lượng tử hóa INT8, đồng thời chỉ ra khoảng trống nghiên cứu mà đồ án hướng tới. Chương~\ref{chuong2_name} sẽ cụ thể hóa các lựa chọn này thành kiến trúc và thiết kế hệ thống.
