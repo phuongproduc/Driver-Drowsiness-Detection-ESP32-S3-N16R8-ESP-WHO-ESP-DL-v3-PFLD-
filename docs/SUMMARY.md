@@ -91,7 +91,8 @@ fix it. See `docs/model_experiments.md` and
 `python -m tools.adapt.attribute_report`. Note the naming trap that applied
 before 2026-12-05: `firmware/models/ocec.espdl` was **v4** (same hash as
 `data/models/v4/`), while `data/models/ocec.*` and much of `docs/results.md`
-are **v2**. The firmware embeds **v4**; the v5 candidate is held, not embedded. RT-BENE
+are **v2** (older model versions are local-only; the repo commits only the final
+v4 in `data/models/v4/`). The firmware embeds **v4**; the v5 candidate is held, not embedded. RT-BENE
 fine-tuning raised RT-BENE/RPi5 but collapsed CEW/Eyeblink8; a width-1.5 model
 raised v2-relative pooled/test and external numbers but lowered the MRL
 grouped-CV per-subject mean and worst (92.55% / 71.29% versus v2's 92.73% /
@@ -129,7 +130,7 @@ Details and the rejected 32px fine-tune controls are in
 
 ### v5 candidate packaging and target calibration (2026-12-05)
 
-`r48` is packaged as `data/models/v5_candidate/` with the checkpoint, folded and
+`r48` is packaged as `data/models/v5_candidate/` (local-only, not committed) with the checkpoint, folded and
 dynamic ONNX, int8 `.espdl`, quant config, model card, metrics, and hashes. The
 firmware source now embeds this model; `firmware/models/ocec.espdl` is the v5
 candidate (`B3435D5C...`), and v4 is preserved in
@@ -157,7 +158,7 @@ closure produced MICROSLEEP at 2,181 ms. That image was held back and the v4
 internal heap and 5,132 B stack free. This is one subject on one board, so it
 is not production validation. The target labels are still MediaPipe EAR
 pseudo-labels from one subject, and external sets still regress at 0.50. See
-`data/models/v5_candidate/DECISION.md`.
+`data/models/v5_candidate/DECISION.md` (local-only, not committed).
 
 ### FL3D target-domain check (2026-12-06)
 

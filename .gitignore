@@ -47,6 +47,16 @@ data/audit/
 data/models/exp_*/
 data/models/cv_width15/
 data/models/*.csv
+# Only the final eye-state model (v4) is committed; older versions and
+# experiment checkpoints stay local for training.
+data/models/v1/
+data/models/v2/
+data/models/v3/
+data/models/v4_retrain/
+data/models/v4_retrain_v3init/
+data/models/v5_candidate/
+data/models/ocec.*
+data/models/_fold_check.onnx
 hardware/drowsy_schematic/.history/
 reference/
 backup/

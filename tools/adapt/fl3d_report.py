@@ -13,8 +13,8 @@ as target-domain evidence, not as a 21-driver generalisation result.
 Usage:
     python -m tools.adapt.fl3d_report \
         --manifest data/manifests/fl3d_test.csv \
-        --onnx data/models/v5_candidate/ocec_folded.onnx --size 48 \
-        --out-json data/models/v5_candidate/eval_fl3d_test.json
+        --onnx data/models/v4/ocec_int8ready.onnx --size 32 \
+        --out-json data/models/v4/eval_fl3d_test.json
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ from .glasses_report import load_patches, predict
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_MANIFEST = ROOT / "data" / "manifests" / "fl3d_test.csv"
-DEFAULT_ONNX = ROOT / "data" / "models" / "v5_candidate" / "ocec_folded.onnx"
+DEFAULT_ONNX = ROOT / "data" / "models" / "v4" / "ocec_int8ready.onnx"
 
 
 def read_rows(path: Path) -> list[dict[str, str]]:
@@ -80,7 +80,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--manifest", default=str(DEFAULT_MANIFEST))
     parser.add_argument("--onnx", default=str(DEFAULT_ONNX))
     parser.add_argument("--data-root", default=str(ROOT / "data"))
-    parser.add_argument("--size", type=int, default=48)
+    parser.add_argument("--size", type=int, default=32)
     parser.add_argument("--threshold", type=float, default=0.50)
     parser.add_argument("--out-json", default="")
     parser.add_argument("--out-txt", default="")

@@ -8,8 +8,8 @@ Runs in `.venv-ppq`. The point is to separate two very different failures:
 Without this split, an on-device regression is unattributable.
 
     .venv-ppq\\Scripts\\python.exe -m tools.deploy.eval_int8 \
-        --onnx data/models/ocec_int8ready.onnx \
-        --espdl data/models/ocec.espdl --limit 1000
+        --onnx data/models/v4/ocec_int8ready.onnx \
+        --espdl data/models/v4/ocec.espdl --limit 1000
 """
 
 from __future__ import annotations
@@ -133,8 +133,8 @@ def run_quantised(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Compare fp32 vs int8 OCEC accuracy")
-    parser.add_argument("--onnx", default=str(ROOT / "data/models/ocec_int8ready.onnx"))
-    parser.add_argument("--espdl", default=str(ROOT / "data/models/ocec.espdl"))
+    parser.add_argument("--onnx", default=str(ROOT / "data/models/v4/ocec_int8ready.onnx"))
+    parser.add_argument("--espdl", default=str(ROOT / "data/models/v4/ocec.espdl"))
     parser.add_argument("--manifests", nargs="+",
                         default=[str(ROOT / "data/manifests/mrl.csv")])
     parser.add_argument("--data-root", default=str(ROOT / "data"))

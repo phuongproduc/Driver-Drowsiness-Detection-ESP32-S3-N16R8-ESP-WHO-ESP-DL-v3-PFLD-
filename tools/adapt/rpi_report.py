@@ -49,7 +49,7 @@ def fmt(m: dict, auc: float) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="RPi5 target-proxy condition report")
     parser.add_argument(
-        "--onnx", default=str(DATA / "models" / "ocec_int8ready.onnx")
+        "--onnx", default=str(DATA / "models" / "v4" / "ocec_int8ready.onnx")
     )
     parser.add_argument("--name", default="rpi_drowsy")
     parser.add_argument(

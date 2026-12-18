@@ -251,7 +251,7 @@ def closure_events(frames: list[dict], min_ms: int) -> list[tuple[float, float]]
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Replay OCEC + PERCLOS over a clip")
-    parser.add_argument("--onnx", default=str(ROOT / "data/models/ocec_int8ready.onnx"))
+    parser.add_argument("--onnx", default=str(ROOT / "data/models/v4/ocec_int8ready.onnx"))
     parser.add_argument("--manifests", nargs="+", required=True)
     parser.add_argument("--data-root", default=str(ROOT / "data"))
     parser.add_argument("--size", type=int, default=32)

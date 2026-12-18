@@ -328,7 +328,7 @@ def main(argv: list[str] | None = None) -> int:
         default="all",
     )
     parser.add_argument(
-        "--onnx", default=str(DATA / "models" / "ocec_int8ready.onnx")
+        "--onnx", default=str(DATA / "models" / "v4" / "ocec_int8ready.onnx")
     )
     args = parser.parse_args(argv)
 

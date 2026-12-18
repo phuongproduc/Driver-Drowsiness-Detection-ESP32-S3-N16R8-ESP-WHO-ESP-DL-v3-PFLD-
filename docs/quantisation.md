@@ -41,7 +41,9 @@ model on 2,000 real MRL patches and fails if `max |dlogit| >= 5e-3`.
 
 ## What the exported graph actually quantises to
 
-Read from `data/models/ocec.info`, not assumed:
+Read from the quantiser's `.info` dump, not assumed (table below is the v2
+working copy `data/models/ocec.info`, local-only; committed v4 dump is
+`data/models/v4/ocec.info`):
 
 | tensor | type/shape | exponent | meaning |
 |---|---|---|---|

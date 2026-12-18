@@ -9,8 +9,9 @@ ESP32-S3-N16R8 + OV5640**. ESP-IDF v5.3.5 is installed; `firmware/` builds a
 3.857 MB image with 26 % of the 5 MB OTA slot free, embedding **v4** (32x32) as
 `firmware/models/ocec.espdl`. The 48x48 v5 candidate was built and briefly
 flashed on 2026-12-05, then held back: on the FL3D target-domain test v4 wins at
-0.50, so the source is reverted to v4 and `data/models/v5_candidate/` keeps the
-ckpt. The detection path (eye-state
+0.50, so the source is reverted to v4 and only the final v4 model is committed
+under `data/models/v4/` (the v5 checkpoint stays local-only). The detection path
+(eye-state
 model → observability → PERCLOS → level → held alarm, plus PFLD-68 MAR → yawn
 count and a 6-point PnP head pitch) has been validated over four self-recorded
 clips, replayed on the host, and exercised on the board in three separate

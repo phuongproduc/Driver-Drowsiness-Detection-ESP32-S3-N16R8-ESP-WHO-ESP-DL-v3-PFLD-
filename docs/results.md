@@ -5,11 +5,14 @@ machine, from the data listed in `docs/datasets.md`. Nothing is quoted from
 the literature. The single-subject caveat is stated wherever it applies.
 
 > **Model-version note.** The headline numbers in this file were measured on
-> the top-level `data/models/ocec.*` copy, which is **v2**. The firmware blob
+> the top-level `data/models/ocec.*` copy, which is **v2** (local-only, not
+> committed). The firmware blob
 > `firmware/models/ocec.espdl` is **v4** (32x32, 54,976 B, sha256 `3125fff3…`),
 > byte-identical to `data/models/v4/ocec.espdl`; `firmware/prebuilt/drowsiness.bin`
 > was checked to contain that v4 blob. The **held v5 candidate** (`r48`, 48x48,
-> `B3435D5C…`) lives only in `data/models/v5_candidate/`. v4 is the safer
+> `B3435D5C…`) lives only in the local-only (uncommitted)
+> `data/models/v5_candidate/`; the repo commits only the final v4 artifacts
+> under `data/models/v4/` and `firmware/models/ocec.espdl`. v4 is the safer
 > default: the new FL3D
 > target-domain evaluation favours v4 at 0.50 (see
 > `data/audit/fl3d/README.md`). Do not describe the v2 numbers as the firmware

@@ -61,7 +61,7 @@ model is 832 KB of it, and WiFi + MQTT + HTTP added ~680 KB (which is why
 | `pfld68.espdl` | 831,808 | `reference/prev-project/model/pfld68.espdl` (self-trained PFLD-68, iBUG mapping) |
 
 `ocec.espdl` is **v4 at 32x32**. The v5 candidate (`r48`, 48x48, 86,976 B) is
-held in `data/models/v5_candidate/` and is *not* embedded: the FL3D
+held locally in `data/models/v5_candidate/` (not committed) and is *not* embedded: the FL3D
 target-domain test favours v4 at 0.50 (`data/audit/fl3d/README.md`), and the
 v5 image that was briefly flashed is preserved in
 `backup/firmware-v5-20261205-2132/`. `firmware/prebuilt/drowsiness.bin` was

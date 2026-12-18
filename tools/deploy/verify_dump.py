@@ -8,7 +8,7 @@ If they do not, the dump is not faithful (once it was not - a re-crop of the
 frame scored 0.17 on an eye the device scored 0.99, which cost a day).
 
     python -m tools.deploy.verify_dump --log proto2.log \
-        --onnx data/models/v5_candidate/ocec_folded.onnx --png preview/pairs.png
+        --onnx data/models/v4/ocec_int8ready.onnx --png preview/pairs.png
 
 The dump length gives the input side, so the same tool verifies both models.
 Also prints the row of the darkest scanline, which is where the lid edge sits:
@@ -55,7 +55,7 @@ def blocks(lines):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--log', required=True)
-    ap.add_argument('--onnx', default='data/models/v5_candidate/ocec_folded.onnx')
+    ap.add_argument('--onnx', default='data/models/v4/ocec_int8ready.onnx')
     ap.add_argument('--png', default=None)
     ap.add_argument('--rows', type=int, default=0,
                     help='input side; 0 infers it from the EYEDUMP length')

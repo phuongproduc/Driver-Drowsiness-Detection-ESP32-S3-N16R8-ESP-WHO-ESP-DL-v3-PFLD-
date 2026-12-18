@@ -27,7 +27,7 @@ from .run_lab import frames, make_session
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Per-subject manifest report")
     parser.add_argument(
-        "--onnx", default=str(DATA / "models" / "ocec_int8ready.onnx")
+        "--onnx", default=str(DATA / "models" / "v4" / "ocec_int8ready.onnx")
     )
     parser.add_argument("--name", default="mrl", help="manifest stem in data/manifests")
     parser.add_argument("--split", default="test")

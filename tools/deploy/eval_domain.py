@@ -15,7 +15,7 @@ Beyond accuracy it prints two things that matter more than accuracy here:
     cabin will break it.
 
     python -m tools.deploy.eval_domain \
-        --onnx data/models/ocec_int8ready.onnx \
+        --onnx data/models/v4/ocec_int8ready.onnx \
         --manifests data/manifests/self_dim.csv data/manifests/self_bright.csv
 """
 
@@ -162,7 +162,7 @@ def report(tag: str, y: np.ndarray, p: np.ndarray, luma: np.ndarray | None = Non
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Evaluate OCEC on another domain")
-    parser.add_argument("--onnx", default=str(ROOT / "data/models/ocec_int8ready.onnx"))
+    parser.add_argument("--onnx", default=str(ROOT / "data/models/v4/ocec_int8ready.onnx"))
     parser.add_argument("--manifests", nargs="+", required=True)
     parser.add_argument("--data-root", default=str(ROOT / "data"))
     parser.add_argument("--size", type=int, default=32)

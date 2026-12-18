@@ -115,7 +115,7 @@ Evaluation:
 
 ```powershell
 .\.venv-ppq\Scripts\python.exe -m tools.deploy.eval_domain `
-  --onnx data/models/ocec_int8ready.onnx `
+  --onnx data/models/v4/ocec_int8ready.onnx `
   --manifests data/manifests/rpi_drowsy.csv --data-root data --sweep
 
 .\.venv-ppq\Scripts\python.exe -m tools.adapt.rpi_report

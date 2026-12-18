@@ -25,7 +25,7 @@ here would silently shift every prediction on the device.
 Usage
 -----
     python -m tools.deploy.fold_export \
-        --ckpt data/models/ocec.pt --out data/models/ocec_int8ready.onnx
+        --ckpt data/models/v4/ocec.pt --out data/models/v4/ocec_int8ready.onnx
 
     python -m tools.deploy.fold_export --selftest
 """
@@ -151,7 +151,7 @@ def selftest() -> int:
     import cv2
     import onnxruntime as ort
 
-    ckpt_path = ROOT / "data" / "models" / "ocec.pt"
+    ckpt_path = ROOT / "data" / "models" / "v4" / "ocec.pt"
     if not ckpt_path.exists():
         print(f"missing {ckpt_path} — train first")
         return 1
@@ -215,8 +215,8 @@ def selftest() -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Fold BN + input norm for int8 export")
-    parser.add_argument("--ckpt", default=str(ROOT / "data" / "models" / "ocec.pt"))
-    parser.add_argument("--out", default=str(ROOT / "data" / "models" / "ocec_int8ready.onnx"))
+    parser.add_argument("--ckpt", default=str(ROOT / "data" / "models" / "v4" / "ocec.pt"))
+    parser.add_argument("--out", default=str(ROOT / "data" / "models" / "v4" / "ocec_int8ready.onnx"))
     parser.add_argument("--selftest", action="store_true")
     args = parser.parse_args(argv)
 

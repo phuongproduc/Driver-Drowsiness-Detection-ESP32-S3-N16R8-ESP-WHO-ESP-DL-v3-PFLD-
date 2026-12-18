@@ -5,9 +5,9 @@ Must run inside the dedicated venv created by `tools/setup_quant_env.md`
 otherwise fight the training environment.
 
     .venv-ppq\\Scripts\\python.exe -m tools.deploy.quantize_ocec \
-        --onnx data/models/ocec_int8ready.onnx \
+        --onnx data/models/v4/ocec_int8ready.onnx \
         --manifests data/manifests/mrl.csv \
-        --out data/models/ocec.espdl
+        --out data/models/v4/ocec.espdl
 
 Calibration set
 ---------------
@@ -135,8 +135,8 @@ def quantize(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Quantise OCEC ONNX -> .espdl")
-    parser.add_argument("--onnx", default=str(ROOT / "data/models/ocec_int8ready.onnx"))
-    parser.add_argument("--out", default=str(ROOT / "data/models/ocec.espdl"))
+    parser.add_argument("--onnx", default=str(ROOT / "data/models/v4/ocec_int8ready.onnx"))
+    parser.add_argument("--out", default=str(ROOT / "data/models/v4/ocec.espdl"))
     parser.add_argument("--manifests", nargs="+",
                         default=[str(ROOT / "data/manifests/mrl.csv")])
     parser.add_argument("--data-root", default=str(ROOT / "data"))

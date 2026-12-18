@@ -1,6 +1,6 @@
 """Compare two eye-state models on the same patches under crop misplacement.
 
-    python -m tools.deploy.jitter_sweep --onnx data/models/v3/ocec_int8ready.onnx
+    python -m tools.deploy.jitter_sweep --onnx data/models/v4/ocec_int8ready.onnx
     python -m tools.deploy.jitter_sweep --onnx A.onnx --compare B.onnx
 
 The device derives the 32x32 crop from a landmark box, so the eye can sit a few
