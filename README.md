@@ -1,15 +1,44 @@
 # Drowsiness Detection — ESP32-S3-N16R8
 
 On-device driver drowsiness monitor built on an **ESP32-S3-N16R8 + OV5640**.
-Camera → face detection → PFLD-68 landmarks → 32×32 eye-state model (OCEC **v4**)
-→ PERCLOS → held local alert (buzzer/LED and Vietnamese voice cues in the
-desktop app). Yawn and head-nod are counted and reported, not alarm inputs.
-Offline by design.
+Camera → face detection → eye crop → 32×32 eye-state model (OCEC **v4**) →
+PERCLOS → held local alert (buzzer/LED and Vietnamese voice cues in the desktop
+app). PFLD-68 runs at 2 Hz for yawn and head-nod, which are counted and
+reported only, not alarm inputs. Offline by design.
 
 **Author:** Phuong Tran Duc ([@phuongproduc](https://github.com/phuongproduc)) · phuongproductions2909@gmail.com
 
 > Bench/demo prototype — **not** DDAW type-approved or Euro NCAP scored. See
 > [`docs/safety_conformance.md`](docs/safety_conformance.md) for the clause-by-clause gap analysis.
+
+## Recognition flow
+
+```mermaid
+flowchart LR
+    CAM["OV5640<br/>VGA JPEG"] --> DEC["JPEG decode<br/>RGB888"]
+    DEC --> FACE["Face detection<br/>MSR + MNP box & keypoints"]
+    FACE --> CROP["Eye crop 32×32 grey<br/>0.604 × IOD"]
+    CROP --> OCEC["OCEC v4 int8<br/>eye-state model"]
+    OCEC --> P["p(closed) + observability"]
+    P --> PERCLOS["Observability FSM<br/>+ PERCLOS 1 s window"]
+    PERCLOS --> LVL{"Level"}
+
+    LVL -->|"Awake"| SILENT["Silent"]
+    LVL -->|"Drowsy"| PROMPT["Prompt"]
+    LVL -->|"Microsleep"| ALARM["Held alarm<br/>buzzer + LED + ACK"]
+    LVL -->|"Unreliable / eyes hidden"| NOALARM["Reported<br/>no alarm"]
+
+    FACE -.->|"2 Hz"| PFLD["PFLD-68 landmarks"]
+    PFLD -.-> MAR["MAR → yawn count<br/>reported only"]
+    PFLD -.-> NOD["6-point PnP pitch → nod count<br/>reported only"]
+
+    LVL -.->|"state + telemetry"| LINK["UDP 5 Hz / TCP / MQTT / HTTP"]
+    LINK -.-> DESK["Desktop app<br/>Vietnamese voice cues + SQLite"]
+    LINK -.-> SERVER["Ingest server<br/>SQLite / SQL Server / MySQL"]
+```
+
+The alarm is decided and held **on the device**; the network, desktop app and
+server only receive telemetry and never gate the buzzer/LED.
 
 ## Project structure
 
