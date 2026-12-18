@@ -1,5 +1,7 @@
 # Drowsiness Detection — ESP32-S3-N16R8
 
+**English** | [Tiếng Việt](README.vi.md)
+
 On-device driver drowsiness monitor built on an **ESP32-S3-N16R8 + OV5640**.
 Camera → face detection → eye crop → 32×32 eye-state model (OCEC **v4**) →
 PERCLOS → held local alert (buzzer/LED and Vietnamese voice cues in the desktop
@@ -58,7 +60,8 @@ drowsiness_detection/
 ├── docs/              results, architecture, protocol, ethics, quantisation, safety baseline
 ├── hardware/          KiCad schematic/PCB
 ├── LICENSE            MIT licence (code)
-├── README.md
+├── README.md          this file (English)
+├── README.vi.md       Vietnamese README
 ├── esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf
 └── OV5640.PDF
 ```
